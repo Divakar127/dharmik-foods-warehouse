@@ -1,0 +1,20 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState } from "react";
+import { request } from "../lib/api";
+import { money } from "../shared/catalog";
+import type { CustomerList } from "../shared/customers";
+
+export function customerDate(value:string|null) { return value ? new Date(value).toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}) : "Not recorded"; }
+export function CustomerDirectory() {
+  const [data,setData]=useState<CustomerList|null>(null), [query,setQuery]=useState(""), [search,setSearch]=useState("");
+  const [page,setPage]=useState(1), [revision,setRevision]=useState(0), [loading,setLoading]=useState(true), [error,setError]=useState("");
+  useEffect(()=>{const timer=setTimeout(()=>{setSearch(query.trim());setPage(1);},300);return()=>clearTimeout(timer);},[query]);
+  useEffect(()=>{
+    const controller=new AbortController();setLoading(true);setError("");
+    request<CustomerList>(`/api/warehouse/customers?q=${encodeURIComponent(search)}&page=${page}`,{signal:controller.signal}).then(result=>{if(!controller.signal.aborted)setData(result);}).catch(e=>{if(!controller.signal.aborted)setError(e.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
+    return()=>controller.abort();
+  },[search,page,revision]);
+  useEffect(()=>{const expired=()=>{setData(null);window.location.assign("/?next=/customers");};window.addEventListener("dm-session-expired",expired);return()=>window.removeEventListener("dm-session-expired",expired);},[]);
+  return <section className="customer-directory"><div className="customer-directory-toolbar"><label>Find a customer<input type="search" maxLength={120} value={query} placeholder="Search name, phone, email or customer ID…" onChange={e=>setQuery(e.target.value)}/></label><div><span>{data?.total||0} {(data?.total||0)===1?"customer":"customers"}</span><button className="secondary" disabled={loading} onClick={()=>setRevision(v=>v+1)}>Refresh</button></div></div>{error&&<p className="alert" role="alert">{error}</p>}<div className="customer-directory-table" aria-busy={loading}><table><caption className="sr-only">Registered customer directory</caption><thead><tr><th>Customer</th><th>Contact</th><th>Orders / paid value</th><th>Last login (IST)</th><th><span className="sr-only">View customer</span></th></tr></thead><tbody>{!loading&&data?.items.map(c=><tr key={c.id}><td><Link className="customer-name-link" href={`/customers/${c.id}`}>{c.needs_name?"Name pending":c.name}</Link><small>{c.identity_provider==="whatsapp"?"WhatsApp":"Google"} · Joined {new Date(c.created_at).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata"})}</small>{c.phone&&<small className="customer-mobile-phone">{c.phone}{c.phone_verified?" · Verified":""}</small>}{c.needs_name&&<span className="customer-state">Profile incomplete</span>}</td><td><span>{c.phone||"Phone not provided"}</span><small>{c.phone_verified?"WhatsApp verified":c.phone?"Phone not verified":""}</small><small>{c.email||"Email not provided"}</small></td><td><strong>{c.order_count} {c.order_count===1?"order":"orders"}</strong><small>{money(c.paid_total)} paid</small></td><td>{customerDate(c.last_login_at)}<small>{c.login_count} recorded sign-ins</small></td><td><Link className="customer-view-link" href={`/customers/${c.id}`} aria-label={`View ${c.needs_name?"customer":c.name}`}>View →</Link></td></tr>)}</tbody></table>{loading?<p className="empty" role="status">Loading customers…</p>:!error&&!data?.items.length&&<div className="empty"><h2>{search?"No matching customers":"Your customers will appear here"}</h2><p>{search?"Try another name, number or email.":"A verified sign-in creates a customer account automatically."}</p></div>}</div><nav className="customer-pagination" aria-label="Customer pages"><span>Page {page}</span><div><button disabled={loading||page<=1} onClick={()=>setPage(v=>v-1)}>Previous</button><button disabled={loading||page*20>=(data?.total||0)} onClick={()=>setPage(v=>v+1)}>Next</button></div></nav></section>;
+}

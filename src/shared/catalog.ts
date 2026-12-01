@@ -1,6 +1,8 @@
 export const categories = ["Grains & millets", "Nuts & seeds", "Pantry essentials", "Drinks & infusions", "Pottery"] as const;
 export const collections = ["Everyday nourishment", "Mindful sugar", "Hydration", "Balanced eating", "Diabetes-Friendly Picks"] as const;
 export type Product = {
+  variant_group?: string; variant_label?: string; variants?: Product[];
+  compare_at_price?: string | null; badge_text?: string; badge_tone?: "navy" | "green" | "amber"; show_discount?: boolean; show_stock?: boolean; low_stock_threshold?: number; force_sold_out?: boolean; discount_percent?: number;
   id: number; version: number; sku: string; name: string; description: string; price: string; currency: string;
   category: string; collection: string; pack_size: string; ingredients: string; allergens: string;
   storage: string; origin: string; image_url: string; image_credit?: string; image_source?: string; stock: number; location: string;

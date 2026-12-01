@@ -4,6 +4,8 @@ Independent Next.js staff application for product CRUD, professional SKU identif
 
 ## Run locally
 
+For Docker and Azure container settings, see [DOCKER.md](DOCKER.md).
+
 Requires Node.js 20.9+ and npm. In this repository:
 
 ```powershell

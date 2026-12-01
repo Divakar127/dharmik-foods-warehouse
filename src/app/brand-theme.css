@@ -1,0 +1,6 @@
+:root { --action-primary:#142e84; --action-hover:#0b206a; --accent-text:#233f8a; --control-ink:#203d84; --control-active:#e8eefb; --control-surface:#f3f6fc; --control-ring:#bbc9ec; }
+:root[data-theme="dark"] { --action-primary:#294e9e; --action-hover:#355eb1; --accent-text:#bccffa; --control-ink:#bbcef8; --control-active:#26395a; --control-surface:#1a2842; --control-ring:#48618d; }
+.brand.dharmic-brand { display:flex; align-items:center; gap:14px; }
+.brand.dharmic-brand .brand-logo { display:block; width:190px; height:auto; border-radius:6px; }
+.brand.dharmic-brand .warehouse-brand-label { font-size:10px; letter-spacing:.12em; color:var(--text-secondary); }
+@media(max-width:600px) { .brand.dharmic-brand .brand-logo { width:150px; }.brand.dharmic-brand { gap:9px; } }

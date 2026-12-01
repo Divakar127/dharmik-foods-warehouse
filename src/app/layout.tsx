@@ -13,6 +13,7 @@ import "./pantry.css";
 import "../shared/theme.css";
 import "../shared/refinement.css";
 import "../shared/controls.css";
+import "./brand-theme.css";
 
 export const metadata: Metadata = { title: "Dharmik Foods | Warehouse", description: "Manage the Dharmik Foods food catalog, warehouse inventory and publishing." };
 

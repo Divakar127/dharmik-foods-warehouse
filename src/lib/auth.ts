@@ -11,4 +11,11 @@ export async function authorized() {
   const [expires, signature, extra] = value.split(".");
   return !extra && /^\d+$/.test(expires || "") && Number(expires) > Date.now() && equal(signature || "", sign(expires));
 }
-export function sameOrigin(request: Request) { return request.headers.get("origin") === new URL(request.url).origin; }
+export function sameOrigin(request: Request) {
+  // Standalone Next.js uses its internal listener in request.url. Azure ingress
+  // preserves the public Host and supplies the original HTTPS protocol.
+  const url = new URL(request.url);
+  const host = request.headers.get("host") || url.host;
+  const protocol = request.headers.get("x-forwarded-proto")?.split(",")[0].trim() || url.protocol.slice(0, -1);
+  return ["http", "https"].includes(protocol) && request.headers.get("origin") === `${protocol}://${host}`;
+}
