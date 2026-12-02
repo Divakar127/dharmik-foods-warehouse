@@ -22,3 +22,7 @@ label,.form-grid small,.form-note,.title-row p,.panel-heading p,.warehouse-note,
 
 /* Preview the complete campaign instead of cropping its logo and copy. */
 .banner-preview img { width:100%; height:auto; aspect-ratio:1500/536; object-fit:contain; }
+.form-grid .swatch-field { display:flex; align-items:center; gap:8px; }
+.form-grid .swatch-field input[type=color] { width:48px; min-width:48px; height:44px; padding:2px; border-radius:8px; cursor:pointer; }
+.form-grid .swatch-field input:not([type=color]) { flex:1; min-width:0; }
+.form-grid .swatch-field button { min-height:44px; padding:0 12px; border:1px solid var(--border); border-radius:8px; background:transparent; color:inherit; font:inherit; font-size:14px; cursor:pointer; }

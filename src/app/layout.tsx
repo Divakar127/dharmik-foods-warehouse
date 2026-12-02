@@ -8,15 +8,20 @@ import "@fontsource/instrument-serif/latin-400.css";
 import "@fontsource/noto-sans-tamil/400.css";
 import "@fontsource/noto-sans-tamil/600.css";
 import type { Metadata } from "next";
+import { AppShell } from "../components/app-shell";
+import { authorized } from "../lib/auth";
 import "./globals.css";
 import "./pantry.css";
 import "../shared/theme.css";
 import "../shared/refinement.css";
 import "../shared/controls.css";
 import "./brand-theme.css";
+import "./ui-controls.css";
+import "./app-shell.css";
+import "./product-editor.css";
 
 export const metadata: Metadata = { title: "Dharmik Foods | Warehouse", description: "Manage the Dharmik Foods food catalog, warehouse inventory and publishing." };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light" suppressHydrationWarning><head><script id="theme-init" dangerouslySetInnerHTML={{__html:themeInit}}/></head><body><ThemeProvider><div className="warehouse-theme-toolbar"><span>Dharmik Foods · Warehouse</span><ThemeToggle/></div>{children}</ThemeProvider></body></html>;
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return <html lang="en" data-theme="light" suppressHydrationWarning><head><script id="theme-init" dangerouslySetInnerHTML={{__html:themeInit}}/></head><body><ThemeProvider>{await authorized() ? <AppShell storeUrl={process.env.NEXT_PUBLIC_STORE_URL || "/store"}>{children}</AppShell> : <><div className="warehouse-theme-toolbar"><span>Dharmik Foods · Warehouse</span><ThemeToggle/></div>{children}</>}</ThemeProvider></body></html>;
 }
