@@ -4,6 +4,7 @@ import { request } from "../../lib/api";
 import { ImageUpload } from "../../components/image-upload";
 import { ModePicker, ModeSettings, ScaleSettings, StorefrontPreview, varietiesFrom } from "../../components/family-display";
 import { Field, Select } from "../../components/select";
+import { useStoreUrl } from "../../components/app-shell";
 import { categories, categoryGroups, type Product, type ProductPage } from "../../shared/catalog";
 import { defaultDisplay, displayFor, familyFacetLabels, lensModes, type FamilyDisplay, type FamilyFacet, type FamilyLens, type ProductFamily } from "../../shared/families";
 import "./families.css";
@@ -20,9 +21,9 @@ const steps = [
   { id: "publish", label: "Filters & publish", hint: "Visibility and order" },
 ] as const;
 type Step = typeof steps[number]["id"];
-const storeUrl = process.env.NEXT_PUBLIC_STORE_URL || "http://localhost:3000";
 
 export default function FamilyManager() {
+  const storeUrl = useStoreUrl();
   const [items, setItems] = useState<ProductFamily[]>([]), [draft, setDraft] = useState<Draft>({ ...blank }), [saved, setSaved] = useState<string>(JSON.stringify(blank)), [selected, setSelected] = useState<string | null>(null);
   const [products, setProducts] = useState<Product[]>([]), [step, setStep] = useState<Step>("basics"), [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false), [uploading, setUploading] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { ThemeToggle } from "../shared/theme";
 import { WarehouseBrand } from "./brand";
 
@@ -22,6 +22,10 @@ const sections = [
   { label: "Store", links: [{ href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
 ];
 const titles: [string, string][] = [["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
+
+/** The public storefront address, resolved at runtime on the server (STOREFRONT_URL). */
+const StoreUrl = createContext("http://localhost:3000");
+export const useStoreUrl = () => useContext(StoreUrl);
 
 /** One navigation frame for every signed-in warehouse page. */
 export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl: string }) {
@@ -55,11 +59,11 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
         </div>)}
       </nav>
       <div className="app-sidebar-foot">
-        <a className="app-store-link" href={storeUrl} target="_blank" rel="noopener noreferrer"><Icon name="store" /><span>Open storefront</span><span aria-hidden="true">↗</span></a>
+        <a className="app-store-link" href="/store" target="_blank" rel="noopener noreferrer"><Icon name="store" /><span>Open storefront</span><span aria-hidden="true">↗</span></a>
         <div className="app-sidebar-row"><ThemeToggle /><button type="button" className="app-signout" onClick={signOut} disabled={leaving}>{leaving ? "Signing out…" : "Sign out"}</button></div>
       </div>
     </aside>
     <button type="button" className="app-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} />
-    <div className="app-main">{children}</div>
+    <div className="app-main"><StoreUrl.Provider value={storeUrl}>{children}</StoreUrl.Provider></div>
   </div>;
 }

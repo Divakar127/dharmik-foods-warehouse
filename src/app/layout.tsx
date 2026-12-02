@@ -20,8 +20,13 @@ import "./ui-controls.css";
 import "./app-shell.css";
 import "./product-editor.css";
 
+function storeOrigin() {
+  try { const url = new URL(process.env.STOREFRONT_URL || "http://localhost:3000"); return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.origin : "http://localhost:3000"; }
+  catch { return "http://localhost:3000"; }
+}
+
 export const metadata: Metadata = { title: "Dharmik Foods | Warehouse", description: "Manage the Dharmik Foods food catalog, warehouse inventory and publishing." };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en" data-theme="light" suppressHydrationWarning><head><script id="theme-init" dangerouslySetInnerHTML={{__html:themeInit}}/></head><body><ThemeProvider>{await authorized() ? <AppShell storeUrl={process.env.NEXT_PUBLIC_STORE_URL || "/store"}>{children}</AppShell> : <><div className="warehouse-theme-toolbar"><span>Dharmik Foods · Warehouse</span><ThemeToggle/></div>{children}</>}</ThemeProvider></body></html>;
+  return <html lang="en" data-theme="light" suppressHydrationWarning><head><script id="theme-init" dangerouslySetInnerHTML={{__html:themeInit}}/></head><body><ThemeProvider>{await authorized() ? <AppShell storeUrl={storeOrigin()}>{children}</AppShell> : <><div className="warehouse-theme-toolbar"><span>Dharmik Foods · Warehouse</span><ThemeToggle/></div>{children}</>}</ThemeProvider></body></html>;
 }
