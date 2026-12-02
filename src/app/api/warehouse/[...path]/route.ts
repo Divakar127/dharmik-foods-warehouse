@@ -6,7 +6,7 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
   if (request.method !== "GET" && !sameOrigin(request)) return Response.json({ error: "Invalid request origin" }, { status: 403 });
   const { path } = await params;
   const route = path.join("/");
-  if (!/^(products(\/\d+)?|enquiries(\/[a-f0-9]{32})?|audit|orders|homepage|delivery(\/preset)?|dashboard|customers(\/[a-f0-9]{32})?|media(\/config)?)$/.test(route)) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!/^(families(\/[a-z0-9-]+)?|products(\/\d+)?|enquiries(\/[a-f0-9]{32})?|audit|orders|homepage|delivery(\/preset)?|dashboard|customers(\/[a-f0-9]{32})?|media(\/config)?)$/.test(route)) return Response.json({ error: "Not found" }, { status: 404 });
   try {
     const query = new URL(request.url).search;
     const isUpload = route === "media" && request.method === "POST";

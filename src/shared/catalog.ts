@@ -1,6 +1,7 @@
-export const categories = ["Grains & millets", "Nuts & seeds", "Pantry essentials", "Drinks & infusions", "Pottery"] as const;
-export const collections = ["Everyday nourishment", "Mindful sugar", "Hydration", "Balanced eating", "Diabetes-Friendly Picks"] as const;
+export { categories, categoryGroups, departmentFor, isFoodCategory, normalizeCategory } from "./taxonomy";
+export const collections = ["Everyday nourishment", "Mindful sugar", "Hydration", "Balanced eating", "Diabetes-Friendly Picks", "General essentials"] as const;
 export type Product = {
+  family_slug?:string; variety_name?:string; brand?:string; preparation?:string; taste_notes?:string; best_for?:string;
   variant_group?: string; variant_label?: string; variants?: Product[];
   compare_at_price?: string | null; badge_text?: string; badge_tone?: "navy" | "green" | "amber"; show_discount?: boolean; show_stock?: boolean; low_stock_threshold?: number; force_sold_out?: boolean; discount_percent?: number;
   id: number; version: number; sku: string; name: string; description: string; price: string; currency: string;
