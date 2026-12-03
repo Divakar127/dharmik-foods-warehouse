@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { ThemeToggle } from "../shared/theme";
 import { WarehouseBrand } from "./brand";
 
@@ -23,6 +23,19 @@ const sections = [
 ];
 const titles: [string, string][] = [["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
 
+type Crumb = { href: string; label: string };
+/** Where a page sits in the warehouse: section, page and (for detail pages) the item. */
+function trail(path: string): Crumb[] {
+  const section = sections.find(group => group.links.some(link => link.href !== "/" && (path === link.href || path.startsWith(`${link.href}/`))));
+  if (path === "/" || !section) return [{ href: "/", label: "Products" }];
+  const link = section.links.find(item => path === item.href || path.startsWith(`${item.href}/`))!;
+  const crumbs: Crumb[] = [{ href: section.links[0].href, label: section.label }, { href: link.href, label: link.label }];
+  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : "Details" });
+  return crumbs;
+}
+/** The page one level up: a detail page goes to its list, a section page goes to Products. */
+const parentOf = (path: string) => { const crumbs = trail(path); return crumbs.length > 2 ? crumbs[crumbs.length - 2].href : "/"; };
+
 /** The public storefront address, resolved at runtime on the server (STOREFRONT_URL). */
 const StoreUrl = createContext("http://localhost:3000");
 export const useStoreUrl = () => useContext(StoreUrl);
@@ -30,7 +43,17 @@ export const useStoreUrl = () => useContext(StoreUrl);
 /** One navigation frame for every signed-in warehouse page. */
 export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl: string }) {
   const path = usePathname() || "/";
+  const router = useRouter();
   const [open, setOpen] = useState(false), [leaving, setLeaving] = useState(false);
+  // Count navigations inside the warehouse, so Back only uses browser history when it leads back into the warehouse.
+  const visits = useRef<string[]>([]);
+  useEffect(() => { if (visits.current[visits.current.length - 1] !== path) visits.current.push(path); }, [path]);
+  function goBack() {
+    if (visits.current.length > 1) { visits.current.pop(); router.back(); }
+    // Opened directly (or reached by going up): go up a level, replacing this page so Back never loops.
+    else { visits.current = []; router.replace(parentOf(path)); }
+  }
+  const crumbs = trail(path), isHome = path === "/";
   const active = (href: string) => href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
   const title = titles.find(([href]) => active(href))?.[1] || "Warehouse";
   useEffect(() => { setOpen(false); }, [path]);
@@ -46,6 +69,7 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
   return <div className={`app-shell${open ? " is-menu-open" : ""}`}>
     <header className="app-topbar">
       <button type="button" className="app-menu-button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="app-sidebar" onClick={() => setOpen(!open)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button>
+      {!isHome && <button type="button" className="app-back app-back-compact" onClick={goBack} aria-label={`Back from ${title}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>}
       <span className="app-topbar-title">{title}</span>
     </header>
     <aside id="app-sidebar" className="app-sidebar" aria-label="Warehouse">
@@ -64,6 +88,15 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
       </div>
     </aside>
     <button type="button" className="app-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} />
-    <div className="app-main"><StoreUrl.Provider value={storeUrl}>{children}</StoreUrl.Provider></div>
+    <div className="app-main">
+      {!isHome && <div className="app-pagebar">
+        <button type="button" className="app-back" onClick={goBack}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Back</button>
+        <nav aria-label="Breadcrumb"><ol>
+          <li><Link href="/">Warehouse</Link></li>
+          {crumbs.map((crumb, index) => <li key={crumb.href + index}>{index === crumbs.length - 1 ? <span aria-current="page">{crumb.label}</span> : <Link href={crumb.href}>{crumb.label}</Link>}</li>)}
+        </ol></nav>
+      </div>}
+      <StoreUrl.Provider value={storeUrl}>{children}</StoreUrl.Provider>
+    </div>
   </div>;
 }

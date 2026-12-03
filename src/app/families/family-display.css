@@ -245,3 +245,8 @@
 .display-mode em { display: none; }
 .display-mode:hover em, .display-mode.is-selected em { display: block; }
 .family-step label small, .family-step .ui-field small, .mode-settings small { font-size: 12px; line-height: 1.55; color: var(--text-secondary); }
+/* Step labels never overlap: they shorten with an ellipsis inside their own column. */
+.stepper li { min-width: 0; }
+.stepper button { min-width: 0; overflow: hidden; }
+.stepper button > span:last-child { min-width: 0; overflow: hidden; }
+.stepper strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
