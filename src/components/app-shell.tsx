@@ -19,9 +19,10 @@ const Icon = ({ name }: { name: string }) => <svg width="20" height="20" viewBox
 const sections = [
   { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }] },
   { label: "Sales", links: [{ href: "/orders", label: "Orders", icon: "orders", hint: "Payments & dispatch" }, { href: "/customers", label: "Customers", icon: "customers", hint: "Accounts & history" }, { href: "/enquiries", label: "Enquiries", icon: "enquiries", hint: "Customer messages" }] },
+  { label: "Partnerships", links: [{ href: "/vendors", label: "Vendors", icon: "store", hint: "Applications & relationships" }] },
   { label: "Store", links: [{ href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
 ];
-const titles: [string, string][] = [["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
+const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
 
 type Crumb = { href: string; label: string };
 /** Where a page sits in the warehouse: section, page and (for detail pages) the item. */
@@ -30,7 +31,7 @@ function trail(path: string): Crumb[] {
   if (path === "/" || !section) return [{ href: "/", label: "Products" }];
   const link = section.links.find(item => path === item.href || path.startsWith(`${item.href}/`))!;
   const crumbs: Crumb[] = [{ href: section.links[0].href, label: section.label }, { href: link.href, label: link.label }];
-  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : "Details" });
+  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : path === "/vendors/new" ? "Add vendor" : link.href === "/vendors" ? "Vendor profile" : "Details" });
   return crumbs;
 }
 /** The page one level up: a detail page goes to its list, a section page goes to Products. */
