@@ -23,6 +23,19 @@ npm start
 
 Deploy behind HTTPS and set the deployed warehouse origin in backend `CORS_ORIGINS`. Staff cookies are secure in production. The backend must be reachable from the Next.js server. This currently uses a shared staff key; individual staff accounts and roles are future work.
 
+## Partner API
+
+**Partnerships → Partner API** (`/partners`) manages companies that connect their own AI agents to the hosted MCP endpoint (`<backend>/mcp`). On this page staff can:
+
+- create a partner with scopes and a rate limit;
+- issue keys, which are shown once;
+- revoke keys or suspend a partner;
+- review the activity log.
+
+Partner writes change production data and refresh the storefront immediately. Grant only the scopes a partner needs.
+
+Set `PUBLIC_API_URL` to the backend's public HTTPS origin, so the connection guide shows the right endpoint. It falls back to `API_URL`. Scope details are in the backend README.
+
 ## Repository boundaries
 
 This repository owns every source module and asset required for its build. `src/shared` is local app code, not an external dependency. API model copies must be coordinated with backend changes. No sibling checkout or monorepo root is needed.

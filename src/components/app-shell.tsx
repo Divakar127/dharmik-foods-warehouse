@@ -12,6 +12,7 @@ const icons: Record<string, ReactNode> = {
   customers: <><circle cx="12" cy="8" r="4" /><path d="M4 21v-1a8 8 0 0 1 16 0v1" /></>,
   enquiries: <><path d="M4 5h16v11H8l-4 4V5z" /><path d="M8 9h8M8 12h5" /></>,
   settings: <><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" /><circle cx="15" cy="12" r="2" /><circle cx="8" cy="18" r="2" /></>,
+  partners: <><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><circle cx="12" cy="16" r="1.5" /></>,
   store: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v11H4z" /><path d="M10 20v-6h4v6" /></>,
 };
 const Icon = ({ name }: { name: string }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
@@ -19,10 +20,10 @@ const Icon = ({ name }: { name: string }) => <svg width="20" height="20" viewBox
 const sections = [
   { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }] },
   { label: "Sales", links: [{ href: "/orders", label: "Orders", icon: "orders", hint: "Payments & dispatch" }, { href: "/customers", label: "Customers", icon: "customers", hint: "Accounts & history" }, { href: "/enquiries", label: "Enquiries", icon: "enquiries", hint: "Customer messages" }] },
-  { label: "Partnerships", links: [{ href: "/vendors", label: "Vendors", icon: "store", hint: "Applications & relationships" }] },
+  { label: "Partnerships", links: [{ href: "/vendors", label: "Vendors", icon: "store", hint: "Applications & relationships" }, { href: "/partners", label: "Partner API", icon: "partners", hint: "Agent access & keys" }] },
   { label: "Store", links: [{ href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
 ];
-const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
+const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/partners", "Partner API"], ["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
 
 type Crumb = { href: string; label: string };
 /** Where a page sits in the warehouse: section, page and (for detail pages) the item. */

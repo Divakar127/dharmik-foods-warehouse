@@ -1,0 +1,54 @@
+/* Partner API: clients, permissions, keys and activity. */
+.partner-workspace { max-width:1280px; margin:0 auto; padding:28px 32px 60px; }
+.partner-heading { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; margin-bottom:18px; }
+.partner-heading h1 { margin:6px 0 8px; font-size:clamp(26px,3vw,34px); line-height:1.2; }
+.partner-heading p:not(.eyebrow) { margin:0; max-width:680px; color:var(--text-secondary); line-height:1.6; }
+.partner-guide { margin-bottom:18px; padding:14px 18px; }
+.partner-guide summary { cursor:pointer; font-weight:600; }
+.partner-guide ol { margin:12px 0 8px; padding-left:20px; line-height:1.7; }
+.partner-guide code, .partner-section code, .issued-key code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; word-break:break-all; }
+.partner-columns { display:grid; grid-template-columns:minmax(240px,320px) minmax(0,1fr); gap:20px; align-items:start; }
+.partner-list { display:flex; flex-direction:column; gap:8px; }
+.partner-row { display:flex; flex-direction:column; gap:4px; text-align:left; padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--surface); color:inherit; font:inherit; cursor:pointer; }
+.partner-row[aria-pressed=true] { border-color:var(--action-primary); box-shadow:0 0 0 1px var(--action-primary); }
+.partner-row small { color:var(--text-secondary); }
+.partner-row-top, .partner-detail-top, .partner-activity-head { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.partner-status { font-size:12px; padding:2px 8px; border-radius:999px; background:var(--surface-inset); }
+.partner-status.status-active { color:#17663a; background:#e5f4ea; }
+.partner-status.status-suspended { color:#8a3b12; background:#fbeadf; }
+.partner-detail { min-width:0; padding:20px 22px; border:1px solid var(--border); border-radius:16px; background:var(--surface); }
+.partner-detail-top h2 { margin:0 0 4px; }
+.partner-detail-top p { margin:0; color:var(--text-secondary); font-size:14px; }
+.partner-section { margin-top:22px; padding-top:18px; border-top:1px solid var(--border); }
+.partner-section h3 { margin:0 0 12px; font-size:17px; }
+.partner-activity-head h3 { margin:0; margin-right:auto; }
+.partner-form h2 { margin-top:0; }
+.partner-actions { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:14px; flex-wrap:wrap; }
+.partner-actions small { margin-right:auto; color:var(--text-secondary); }
+.scope-picker { display:grid; grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:8px; margin:14px 0 0; padding:0; border:0; }
+.scope-picker legend { margin-bottom:8px; font-weight:600; }
+.scope-option { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; border:1px solid var(--border); border-radius:10px; cursor:pointer; }
+.scope-option strong { display:block; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:13px; }
+.scope-option small { display:block; margin-top:2px; color:var(--text-secondary); line-height:1.5; }
+.scope-option.is-sensitive { border-style:dashed; }
+.scope-option input { margin-top:3px; }
+.issued-key { margin-top:16px; padding:16px; border:2px solid var(--action-primary); border-radius:12px; background:var(--surface-inset); }
+.issued-key h3 { margin:0 0 6px; }
+.issued-key p { margin:0 0 10px; }
+.issued-key code { display:block; padding:10px 12px; border-radius:8px; background:var(--surface); user-select:all; }
+.issue-key { display:flex; align-items:flex-end; gap:10px; margin-top:12px; flex-wrap:wrap; }
+.issue-key label { flex:1 1 220px; }
+tr.is-revoked td { color:var(--text-secondary); text-decoration:line-through; text-decoration-color:var(--border); }
+tr.is-revoked td:last-child, tr.is-revoked td:nth-child(4) { text-decoration:none; }
+.activity-write { margin-left:6px; font-size:11px; padding:1px 6px; border-radius:999px; background:var(--surface-inset); }
+.activity-ok { color:#17663a; }
+.activity-failed { color:#a23a12; }
+.partner-pagination { display:flex; justify-content:center; align-items:center; gap:12px; margin-top:10px; }
+.partner-empty { padding:24px; text-align:center; color:var(--text-secondary); }
+.partner-empty h2 { margin:0 0 6px; color:var(--text-strong); font-size:18px; }
+@media (max-width:900px) {
+  .partner-workspace { padding:20px 16px 48px; }
+  .partner-heading { flex-direction:column; }
+  .partner-columns { grid-template-columns:1fr; }
+}
+.partner-section .fine-print { margin:8px 0 0; font-size:13px; color:var(--text-secondary); }
