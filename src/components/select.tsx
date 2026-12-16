@@ -11,7 +11,7 @@ export function Select({ value, onChange, options, label, placeholder = "Chooseâ
   value: string; onChange: (value: string) => void; options: SelectOption[]; label: string; placeholder?: string;
   disabled?: boolean; searchable?: boolean; name?: string; size?: "sm" | "md";
 }) {
-  const id = useId(), root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null), search = useRef<HTMLInputElement>(null);
+  const id = useId(), root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null), search = useRef<HTMLInputElement>(null), menu = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false), [query, setQuery] = useState(""), [active, setActive] = useState(0), [above, setAbove] = useState(false);
   const typed = useRef({ text: "", at: 0 });
   const canSearch = searchable ?? options.length > 10;
@@ -23,14 +23,26 @@ export function Select({ value, onChange, options, label, placeholder = "Chooseâ
 
   useEffect(() => {
     if (!open) return;
-    const rect = root.current!.getBoundingClientRect();
-    setAbove(window.innerHeight - rect.bottom < 320 && rect.top > 320);
+    // The menu lives in the browser's top layer (popover), so panels with overflow:hidden, tables and
+    // dialogs never clip it. It is placed against the trigger and follows it while the page scrolls.
+    const place = () => {
+      const panel = menu.current, rect = trigger.current?.getBoundingClientRect();
+      if (!panel || !rect) return;
+      const room = window.innerHeight - rect.bottom, flip = room < 300 && rect.top > room;
+      const width = Math.max(rect.width, 220), left = Math.min(Math.max(8, rect.left), window.innerWidth - width - 8);
+      Object.assign(panel.style, { left: `${left}px`, width: `${width}px`, top: flip ? "auto" : `${rect.bottom + 6}px`, bottom: flip ? `${window.innerHeight - rect.top + 6}px` : "auto",
+        maxHeight: `${Math.max(160, (flip ? rect.top : room) - 16)}px` });
+      setAbove(flip);
+    };
+    try { menu.current?.showPopover?.(); } catch { /* already shown */ }
+    place();
+    window.addEventListener("resize", place); window.addEventListener("scroll", place, true);
     const index = Math.max(0, visible.findIndex(option => option.value === value));
     setActive(index);
     (canSearch ? search.current : list.current)?.focus({ preventScroll: true });
     const dismiss = (event: PointerEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
     document.addEventListener("pointerdown", dismiss);
-    return () => document.removeEventListener("pointerdown", dismiss);
+    return () => { document.removeEventListener("pointerdown", dismiss); window.removeEventListener("resize", place); window.removeEventListener("scroll", place, true); };
     // Focus and position only when the menu opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
@@ -87,7 +99,7 @@ export function Select({ value, onChange, options, label, placeholder = "Chooseâ
       <span className={selected ? undefined : "is-placeholder"}>{selected?.label || placeholder}</span>
       <svg className="ui-select-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
     </button>
-    {open && <div className="ui-select-menu">
+    {open && <div ref={menu} className="ui-select-menu" popover="manual">
       {canSearch && <div className="ui-select-search">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></svg>
         <input ref={search} type="text" value={query} onChange={event => setQuery(event.target.value)} placeholder={`Search ${label.toLocaleLowerCase()}`} aria-label={`Search ${label}`}

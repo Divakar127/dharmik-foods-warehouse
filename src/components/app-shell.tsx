@@ -14,8 +14,10 @@ const icons: Record<string, ReactNode> = {
   settings: <><path d="M4 6h16M4 12h16M4 18h16" /><circle cx="9" cy="6" r="2" /><circle cx="15" cy="12" r="2" /><circle cx="8" cy="18" r="2" /></>,
   partners: <><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><circle cx="12" cy="16" r="1.5" /></>,
   store: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v11H4z" /><path d="M10 20v-6h4v6" /></>,
+  signout: <><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5M5 12h11" /></>,
+  external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
 };
-const Icon = ({ name }: { name: string }) => <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
+const Icon = ({ name, size = 18 }: { name: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 
 const sections = [
   { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }] },
@@ -73,6 +75,7 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
       <button type="button" className="app-menu-button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="app-sidebar" onClick={() => setOpen(!open)}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">{open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}</svg></button>
       {!isHome && <button type="button" className="app-back app-back-compact" onClick={goBack} aria-label={`Back from ${title}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg></button>}
       <span className="app-topbar-title">{title}</span>
+      <button type="button" className="app-topbar-signout" onClick={signOut} disabled={leaving} aria-label="Sign out" title="Sign out"><Icon name="signout" /></button>
     </header>
     <aside id="app-sidebar" className="app-sidebar" aria-label="Warehouse">
       <div className="app-sidebar-brand"><WarehouseBrand /></div>
@@ -85,19 +88,25 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
         </div>)}
       </nav>
       <div className="app-sidebar-foot">
-        <a className="app-store-link" href="/store" target="_blank" rel="noopener noreferrer"><Icon name="store" /><span>Open storefront</span><span aria-hidden="true">↗</span></a>
-        <div className="app-sidebar-row"><ThemeToggle /><button type="button" className="app-signout" onClick={signOut} disabled={leaving}>{leaving ? "Signing out…" : "Sign out"}</button></div>
+        <div className="app-sidebar-mobile"><a className="app-store-link" href="/store" target="_blank" rel="noopener noreferrer"><Icon name="external" size={16} /><span>Open storefront</span></a><ThemeToggle /></div>
+        <div className="app-sidebar-user"><span className="app-avatar" aria-hidden="true">WS</span><span><strong>Warehouse staff</strong><small>Signed in</small></span>
+          <button type="button" className="app-sidebar-signout" onClick={signOut} disabled={leaving} aria-label="Sign out" title="Sign out"><Icon name="signout" /></button></div>
       </div>
     </aside>
     <button type="button" className="app-scrim" aria-label="Close menu" tabIndex={-1} onClick={() => setOpen(false)} />
     <div className="app-main">
-      {!isHome && <div className="app-pagebar">
-        <button type="button" className="app-back" onClick={goBack}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Back</button>
+      <div className="app-pagebar">
+        {!isHome && <button type="button" className="app-back" onClick={goBack}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>Back</button>}
         <nav aria-label="Breadcrumb"><ol>
           <li><Link href="/">Warehouse</Link></li>
           {crumbs.map((crumb, index) => <li key={crumb.href + index}>{index === crumbs.length - 1 ? <span aria-current="page">{crumb.label}</span> : <Link href={crumb.href}>{crumb.label}</Link>}</li>)}
         </ol></nav>
-      </div>}
+        <div className="app-pagebar-actions">
+          <a className="app-bar-link" href="/store" target="_blank" rel="noopener noreferrer"><Icon name="external" size={16} />Storefront</a>
+          <ThemeToggle />
+          <button type="button" className="app-bar-signout" onClick={signOut} disabled={leaving}><Icon name="signout" size={16} />{leaving ? "Signing out…" : "Sign out"}</button>
+        </div>
+      </div>
       <StoreUrl.Provider value={storeUrl}>{children}</StoreUrl.Provider>
     </div>
   </div>;

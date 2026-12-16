@@ -1,0 +1,298 @@
+/* Charcoal theme for the warehouse. Loaded last: it sets the colour tokens every page reads and
+   tightens the shared geometry (headers, buttons, cards, tables) so pages use their space well.
+   Selectors are prefixed with `html` so page stylesheets, which load later, do not win by order. */
+
+:root {
+  --cc-950: #141618; --cc-900: #1b1d20; --cc-850: #222529; --cc-800: #2a2d32; --cc-700: #3a3e44;
+  --cc-600: #4f545b; --cc-500: #6b7179; --cc-400: #8d939a; --cc-300: #b7bcc2; --cc-200: #d9dce0;
+  --cc-150: #e4e6e9; --cc-100: #eef0f2; --cc-50: #f6f7f8;
+
+  --page: var(--cc-50);
+  --surface: #ffffff;
+  --surface-inset: var(--cc-100);
+  --text-strong: var(--cc-900);
+  --text-secondary: #5b6168;
+  --border: var(--cc-150);
+  --control-border: var(--cc-200);
+  --accent-text: var(--cc-800);
+  --accent-border: var(--cc-400);
+  --action-primary: var(--cc-800);
+  --action-hover: var(--cc-950);
+  --control-surface: var(--cc-100);
+  --control-active: var(--cc-150);
+  --control-ink: var(--cc-900);
+  --control-ring: var(--cc-300);
+  --control-radius: 8px;
+  --night: var(--cc-950);
+  --shadow: #14161814;
+  --scroll-thumb: var(--cc-300);
+  --line: var(--border);
+  --green: var(--action-primary);
+
+  --side-bg: var(--cc-900);
+  --side-text: #c4c8cd;
+  --side-muted: #80868d;
+  --side-hover: var(--cc-850);
+  --side-active: var(--cc-800);
+  --side-line: #2c2f34;
+
+  --radius: 10px;
+  --radius-sm: 8px;
+  --card-shadow: 0 1px 2px #1416180d;
+  --pad: 24px;
+}
+:root[data-theme="dark"] {
+  --page: var(--cc-950);
+  --surface: var(--cc-900);
+  --surface-inset: var(--cc-850);
+  --text-strong: #eceef0;
+  --text-secondary: #a3a9b0;
+  --border: #30343a;
+  --control-border: #41464d;
+  --accent-text: #e3e6e9;
+  --accent-border: var(--cc-500);
+  --action-primary: #4a4f57;
+  --action-hover: #5a6069;
+  --control-surface: var(--cc-850);
+  --control-active: var(--cc-800);
+  --control-ink: #eceef0;
+  --control-ring: var(--cc-600);
+  --night: #000000;
+  --shadow: #00000040;
+  --scroll-thumb: var(--cc-600);
+
+  --side-bg: #101113;
+  --side-text: #c4c8cd;
+  --side-muted: #7a8087;
+  --side-hover: #1b1d20;
+  --side-active: #26292d;
+  --side-line: #24272b;
+}
+
+/* ---------- Base ---------- */
+html, html body { background: var(--page); color: var(--text-strong); font-size: 14px; line-height: 1.5; }
+html body ::selection { background: var(--cc-800); color: #fff; }
+html :is(button, a, input, select, textarea, [tabindex]):focus-visible { outline: 2px solid var(--cc-500); outline-offset: 2px; }
+html input:focus, html select:focus, html textarea:focus { border-color: var(--cc-600); outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc-500) 22%, transparent); }
+html input, html select, html textarea { border-color: var(--control-border); border-radius: var(--radius-sm); color: var(--text-strong); background: var(--surface); }
+html input[readonly] { background: var(--surface-inset); }
+html input[type=checkbox], html input[type=radio] { accent-color: var(--cc-800); }
+:root[data-theme="dark"] input[type=checkbox], :root[data-theme="dark"] input[type=radio] { accent-color: var(--cc-300); }
+
+/* ---------- Shell ---------- */
+html .app-shell { --shell-width: 232px; }
+html .app-sidebar { gap: 14px; padding: 16px 12px 12px; background: var(--side-bg); border-right: 1px solid var(--side-line); color: var(--side-text); scrollbar-color: var(--cc-700) transparent; }
+html .app-sidebar-brand { padding: 2px 6px 10px; border-bottom: 1px solid var(--side-line); }
+html .app-sidebar-brand .brand-logo { width: 148px; border-radius: 6px; }
+html .app-sidebar-brand .warehouse-brand-label { color: var(--side-muted); font-size: 10px; letter-spacing: .16em; }
+html .app-nav { gap: 14px; }
+html .app-nav-section > p { margin: 0 0 4px; padding: 0 10px; font-size: 10.5px; letter-spacing: .12em; color: var(--side-muted); }
+html .app-nav a { gap: 10px; min-height: 38px; padding: 6px 10px; border-radius: 8px; color: var(--side-text); }
+html .app-nav a svg { color: var(--side-muted); }
+html .app-nav a strong { font-size: 13.5px; font-weight: 500; line-height: 1.25; }
+html .app-nav a small { display: none; }
+html .app-nav a:hover { background: var(--side-hover); color: #fff; }
+html .app-nav a:hover svg { color: var(--side-text); }
+html .app-nav a.is-active { background: var(--side-active); color: #fff; }
+html .app-nav a.is-active svg { color: #fff; }
+html .app-nav a.is-active::before { left: -12px; top: 8px; bottom: 8px; width: 3px; background: #e9ebee; }
+html .app-sidebar-foot { gap: 8px; padding-top: 10px; border-top: 1px solid var(--side-line); }
+html .app-sidebar-mobile { display: none; }
+html .app-sidebar-user { display: flex; align-items: center; gap: 10px; padding: 6px 4px 2px 6px; }
+html .app-avatar { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--cc-700); color: #fff; font-size: 11.5px; font-weight: 700; letter-spacing: .04em; }
+html .app-sidebar-user > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; line-height: 1.25; }
+html .app-sidebar-user strong { color: #fff; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html .app-sidebar-user small { color: var(--side-muted); font-size: 11.5px; }
+html .app-sidebar-signout { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 1px solid var(--side-line); border-radius: 8px; background: transparent; color: var(--side-text); cursor: pointer; }
+html .app-sidebar-signout:hover { background: var(--side-hover); color: #fff; border-color: var(--cc-700); }
+html .app-main { background: var(--page); }
+
+/* Top bar on every page: breadcrumb on the left, storefront / theme / sign out on the right. */
+html .app-pagebar { gap: 12px; min-height: 52px; padding: 8px var(--pad); background: color-mix(in srgb, var(--surface) 92%, transparent); border-bottom: 1px solid var(--border); }
+html .app-pagebar nav { min-width: 0; flex: 1; }
+html .app-pagebar nav ol { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; font-size: 13px; }
+html .app-pagebar nav li + li::before { color: var(--cc-300); }
+html .app-back { min-height: 32px; padding: 0 10px 0 6px; gap: 4px; border-radius: 8px; font-size: 13px; border-color: var(--border); background: var(--surface); }
+html .app-back:hover { border-color: var(--cc-300); background: var(--surface-inset); }
+html .app-pagebar-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; flex: none; }
+html .app-bar-link, html .app-bar-signout, html .app-pagebar-actions .theme-toggle {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--surface); color: var(--text-strong); font: inherit; font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; white-space: nowrap; box-shadow: none;
+  transition: background .15s, border-color .15s; }
+html .app-pagebar-actions .theme-toggle svg { width: 16px; height: 16px; }
+html .app-bar-link:hover, html .app-pagebar-actions .theme-toggle:hover { background: var(--surface-inset); border-color: var(--cc-300); }
+html .app-bar-signout { background: var(--cc-800); border-color: var(--cc-800); color: #fff; }
+html .app-bar-signout:hover { background: var(--cc-950); border-color: var(--cc-950); }
+:root[data-theme="dark"] .app-bar-signout { background: #e6e8eb; border-color: #e6e8eb; color: var(--cc-950); }
+:root[data-theme="dark"] .app-bar-signout:hover { background: #fff; }
+html .app-topbar-signout { display: none; }
+
+@media (max-width: 960px) {
+  html .app-sidebar { width: 264px; box-shadow: 0 0 40px #00000059; }
+  html .app-sidebar-mobile { display: flex; gap: 8px; }
+  html .app-sidebar-mobile .app-store-link { flex: 1; min-height: 38px; gap: 8px; padding: 0 10px; border-radius: 8px; background: var(--side-active); color: #fff; font-size: 13px; }
+  html .app-sidebar-mobile .theme-toggle { min-height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--side-line); background: transparent; color: var(--side-text); font-size: 13px; }
+  html .app-topbar { min-height: 52px; background: var(--side-bg); border-bottom-color: var(--side-line); color: #fff; }
+  html .app-menu-button, html .app-back-compact, html .app-topbar-signout { color: #fff; }
+  html .app-menu-button:hover, html .app-back-compact:hover { background: var(--side-hover); }
+  html .app-topbar-title { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html .app-topbar-signout { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--side-line); border-radius: 8px; background: transparent; cursor: pointer; }
+  html .app-scrim { background: #0b0c0d99; }
+  :root { --pad: 16px; }
+}
+
+/* ---------- Page frames: full width, consistent padding ---------- */
+html .app-main :is(.dashboard-body, .pantry-workspace, .customer-workspace, .enquiry-workspace, .warehouse-orders, .family-manager, main.vh, main.vp, .partner-workspace) {
+  max-width: none; margin: 0; padding: 20px var(--pad) 40px; }
+html .app-main .dashboard-body { padding-top: 20px; }
+html .app-main main > :first-child { margin-top: 0; }
+
+/* Page headings: eyebrow + title + one-line lead, actions aligned to the title. */
+html .app-main .eyebrow, html .app-main [class*="eyebrow"] { margin: 0 0 4px; font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-secondary); }
+html .app-main h1 { margin: 0 0 4px; font-size: 24px; line-height: 1.25; font-weight: 650; letter-spacing: -.02em; color: var(--text-strong); }
+html .app-main :is(.title-row, .pantry-heading, .vh-head, .vp-title, .customer-page-heading, .enquiry-heading, .partner-heading, .family-manager-heading, .page-head) { align-items: center; gap: 16px; margin-bottom: 16px; padding: 0; }
+html .app-main :is(.title-row, .pantry-heading, .vh-head, .customer-page-heading, .enquiry-heading, .partner-heading, .family-manager-heading, .page-head) p:not(.eyebrow) { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-secondary); max-width: 820px; }
+html .app-main :is(.title-row, .pantry-heading) > .secondary, html .app-main .pantry-heading > .secondary { margin-top: 0; }
+html .app-main h2 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 4px; }
+html .app-main h3 { letter-spacing: -.01em; }
+
+/* ---------- Buttons: one size, squared corners, charcoal primary ---------- */
+html :is(.primary, .secondary, .danger, .button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm);
+  font-size: 13.5px; font-weight: 600; line-height: 1.2; letter-spacing: 0; white-space: nowrap; box-shadow: none; }
+html :is(.primary, .button) { background: var(--action-primary); border: 1px solid var(--action-primary); color: #fff; }
+html :is(.primary, .button):hover:not(:disabled) { background: var(--action-hover); border-color: var(--action-hover); color: #fff; }
+html .secondary { background: var(--surface); border: 1px solid var(--control-border); color: var(--text-strong); }
+html .secondary:hover:not(:disabled) { background: var(--surface-inset); border-color: var(--cc-400); color: var(--text-strong); }
+html .danger { background: #b42318; border-color: #b42318; color: #fff; }
+html .danger:hover:not(:disabled) { background: #912018; border-color: #912018; }
+html :is(.primary, .secondary, .danger):disabled { opacity: .55; cursor: not-allowed; }
+html .app-main .title-actions { gap: 8px; }
+
+/* ---------- Cards and stat tiles ---------- */
+html .app-main :is(.catalog-panel, .pantry-chart) { border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow); }
+html .app-main :is(.stats, .pantry-metrics) { gap: 12px; margin: 0 0 16px; }
+html .app-main :is(.stats, .pantry-metrics) article { position: relative; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); box-shadow: var(--card-shadow); }
+html .app-main :is(.stats, .pantry-metrics) article:hover { transform: none; box-shadow: var(--card-shadow); border-color: var(--cc-300); }
+html .app-main :is(.stats, .pantry-metrics) article > span { display: block; font-size: 12px; font-weight: 500; color: var(--text-secondary); text-transform: none; }
+html .app-main :is(.stats, .pantry-metrics) strong { display: block; margin: 6px 0 2px; font-size: 24px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+html .app-main :is(.stats, .pantry-metrics) small { font-size: 12px; color: var(--text-secondary); }
+
+/* Panel heading row: title left, filters right, wrapping cleanly instead of overlapping. */
+html .app-main .panel-heading { padding: 14px 16px; gap: 12px; border-bottom: 1px solid var(--border); }
+html .app-main .panel-heading p { font-size: 12.5px; line-height: 1.45; }
+html .app-main .search-form { gap: 8px; flex: 1 1 520px; max-width: 680px; justify-content: flex-end; }
+html .app-main .search-form .ui-select { width: 190px; flex: none; }
+html .app-main .search-form input[type=search], html .app-main .search-form input[type=text] { min-height: 36px; padding: 0 12px; font-size: 13.5px; border-radius: var(--radius-sm); }
+html .app-main .search-form > button { min-height: 36px; padding: 0 14px; border-radius: var(--radius-sm); font-size: 13.5px; }
+
+/* ---------- Tables: dense, aligned, sticky header ---------- */
+html .app-main table { font-size: 13.5px; }
+html .app-main th { position: sticky; top: 0; z-index: 1; padding: 10px 16px; background: var(--surface-inset); color: var(--text-secondary); font-size: 11.5px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; border-top: 0; border-bottom: 1px solid var(--border); }
+html .app-main td { padding: 10px 16px; vertical-align: middle; border-bottom: 1px solid var(--border); }
+html .app-main tbody tr:last-child td { border-bottom: 0; }
+html .app-main tbody tr:hover { background: color-mix(in srgb, var(--surface-inset) 60%, transparent); }
+html .app-main td > small, html .app-main .table-product small { margin-top: 2px; font-size: 12px; }
+html .app-main .table-product { gap: 10px; }
+html .app-main .table-product img { width: 40px; height: 40px; border-radius: 6px; }
+html .app-main .table-product strong { font-size: 13.5px; line-height: 1.35; }
+html .app-main .actions { gap: 6px; flex-wrap: nowrap; }
+html .app-main .actions button { min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; border: 1px solid var(--control-border); background: var(--surface); color: var(--text-strong); }
+html .app-main .actions button:first-child { border-color: var(--cc-800); color: var(--text-strong); }
+html .app-main .actions button:hover { background: var(--surface-inset); border-color: var(--cc-500); }
+html .app-main .actions .danger-text { border-color: transparent; color: #b42318; }
+html .app-main .actions .danger-text:hover { background: #fdecea; border-color: #f4c7c1; }
+:root[data-theme="dark"] .app-main .actions .danger-text { color: #f19a8f; }
+:root[data-theme="dark"] .app-main .actions .danger-text:hover { background: #3a1f1c; border-color: #5c2c27; }
+html .app-main .badge { padding: 2px 8px; font-size: 11.5px; border-radius: 6px; }
+html .app-main .badge.draft { background: var(--surface-inset); color: var(--text-secondary); }
+html .app-main .pagination { padding: 10px 16px; font-size: 12.5px; border-top: 1px solid var(--border); }
+html .app-main .pagination button { min-height: 30px; padding: 0 10px; border-radius: 6px; font-size: 12.5px; border-color: var(--control-border); color: var(--text-strong); }
+html .app-main .empty { padding: 32px 16px; font-size: 13px; }
+html .app-main .warehouse-note { margin-top: 12px; font-size: 12.5px; }
+
+/* ---------- Alerts ---------- */
+html .app-main .alert, html dialog .alert { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 14px; padding: 10px 14px; border: 1px solid #f1cdc8; border-left: 3px solid #b42318; border-radius: var(--radius-sm); background: #fdf3f2; color: #8f1d14; font-size: 13px; line-height: 1.45; }
+:root[data-theme="dark"] .app-main .alert, :root[data-theme="dark"] dialog .alert { background: #2a1917; border-color: #4f2723; border-left-color: #e5675a; color: #f3b1a9; }
+html .app-main .success { padding: 10px 14px; border: 1px solid var(--success-border); border-left: 3px solid #2f7d4a; border-radius: var(--radius-sm); background: var(--success-surface); font-size: 13px; }
+
+/* ---------- Tabs (dashboard) ---------- */
+html .app-main .pantry-tabs { gap: 2px; margin: 0 0 16px; padding: 3px; width: fit-content; max-width: 100%; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-inset); }
+html .app-main .pantry-tabs button { padding: 6px 14px; border: 0; border-radius: 7px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+html .app-main .pantry-tabs button:hover { color: var(--text-strong); }
+html .app-main .pantry-tabs button.selected { background: var(--surface); color: var(--text-strong); box-shadow: 0 1px 2px #14161826; border: 0; }
+
+/* Dashboard chart: compact bars in charcoal, value on top. */
+html .app-main .pantry-chart { overflow: hidden; margin-bottom: 16px; }
+html .app-main .daily-chart { gap: 12px; padding: 12px 20px 16px; }
+html .app-main .daily-chart > div { gap: 6px; }
+html .app-main .daily-chart strong { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+html .app-main .daily-chart span { font-size: 11.5px; }
+html .app-main .chart-bar-slot { height: 110px; max-width: 44px; border-radius: 6px 6px 0 0; background: var(--surface-inset); }
+html .app-main .chart-bar { min-height: 2px; background: var(--cc-700); border-radius: 6px 6px 0 0; }
+:root[data-theme="dark"] .app-main .chart-bar { background: var(--cc-300); }
+
+/* ---------- Forms ---------- */
+html .app-main .form-grid, html dialog .form-grid { gap: 12px 16px; }
+html .app-main label, html dialog label { gap: 6px; font-size: 13px; font-weight: 500; color: var(--text-secondary); }
+html .app-main .form-grid :is(input, textarea), html dialog .form-grid :is(input, textarea) { min-height: 38px; padding: 8px 12px; font-size: 14px; }
+html .app-main .form-grid small, html dialog .form-grid small { font-size: 12px; line-height: 1.45; }
+html .app-main input[type=search], html .app-main input[type=text], html .app-main input[type=email], html .app-main input[type=tel], html .app-main input[type=number] { min-height: 36px; font-size: 14px; }
+html .ui-field { gap: 6px; font-size: 13px; font-weight: 500; }
+html .form-grid .ui-field { font-size: 13px; }
+
+/* ---------- Dropdown ---------- */
+html .ui-select-trigger { min-height: 36px; padding: 0 10px 0 12px; border-color: var(--control-border); border-radius: var(--radius-sm); font-size: 13.5px; }
+html .form-grid .ui-select-trigger { min-height: 38px; font-size: 14px; }
+html .ui-select-sm .ui-select-trigger { min-height: 32px; font-size: 13px; }
+html .ui-select-trigger:hover:not(:disabled) { border-color: var(--cc-400); }
+html .ui-select-trigger:focus-visible, html .ui-select.is-open .ui-select-trigger { border-color: var(--cc-600); box-shadow: 0 0 0 3px color-mix(in srgb, var(--cc-500) 22%, transparent); }
+/* The menu is a top-layer popover: fixed to the viewport, placed by the component. */
+html .ui-select-menu[popover] { position: fixed; inset: auto; margin: 0; padding: 0; min-width: 0; max-height: 360px; overflow: hidden; color: var(--text-strong); border: 1px solid var(--border); border-radius: 10px; background: var(--surface); box-shadow: 0 16px 36px #14161829, 0 2px 6px #14161814; }
+html .ui-select-menu[popover] ul { max-height: none; flex: 1; min-height: 0; }
+html .ui-select-option { min-height: 34px; padding: 6px 10px; border-radius: 6px; font-size: 13.5px; }
+html .ui-select-option.is-active { background: var(--surface-inset); }
+html .ui-select-option[aria-selected=true] { color: var(--text-strong); font-weight: 600; }
+html .ui-select-check { color: var(--text-strong); }
+html .ui-select-search input { min-height: 38px; font-size: 13.5px; }
+html .level-picker-track button[aria-pressed=true] { background: var(--cc-800); color: #fff; }
+:root[data-theme="dark"] .level-picker-track button[aria-pressed=true] { background: #e6e8eb; color: var(--cc-950); }
+
+/* ---------- Dialogs ---------- */
+html dialog { border-color: var(--border); border-radius: 12px; color: var(--text-strong); background: var(--surface); box-shadow: 0 24px 64px #0000004d; }
+html dialog::backdrop { background: #0b0c0d99; backdrop-filter: blur(2px); }
+html .dialog-header { padding: 14px 20px; }
+html .dialog-header h2 { font-size: 18px; }
+html .dialog-footer { padding: 12px 20px; gap: 8px; }
+html dialog fieldset { padding: 16px 20px; }
+html dialog legend { margin-bottom: 12px; font-size: 13px; }
+
+/* ---------- Sign-in page (signed out) ---------- */
+html .warehouse-theme-toolbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+html .login .primary { width: 100%; min-height: 40px; }
+
+/* Keep pills small and neutral where pages use them as filter chips. */
+html .app-main .facet-chips label:has(input:checked), html .app-main .chip.is-active, html .app-main [aria-pressed=true].chip { background: var(--cc-800); border-color: var(--cc-800); color: #fff; }
+
+@media (max-width: 1100px) {
+  html .app-main .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  html .app-main .pantry-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  html .app-main :is(.title-row, .pantry-heading, .vh-head, .customer-page-heading, .enquiry-heading, .partner-heading, .family-manager-heading, .page-head) { flex-direction: column; align-items: stretch; }
+  html .app-main .search-form { flex-basis: 100%; max-width: none; }
+  html .app-main .search-form .ui-select { width: 100%; }
+  html .app-main h1 { font-size: 21px; }
+}
+
+/* One control height everywhere (page stylesheets set 46–54px in places). */
+html :is(.app-main, dialog) input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) { min-height: 38px; height: auto; padding: 7px 12px; font-size: 14px; border-radius: var(--radius-sm); }
+html :is(.app-main, dialog) textarea { padding: 8px 12px; font-size: 14px; line-height: 1.5; border-radius: var(--radius-sm); }
+html :is(.app-main, dialog) .ui-select-search input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]):not([type=color]) { min-height: 36px; padding: 0; border: 0; box-shadow: none; }
+html .app-main a[class*="link"], html .app-main button[class*="link"] { color: var(--text-strong); }
+html .ui-select-search input:focus-visible, html .ui-select-search input:focus { outline: none; box-shadow: none; }
+html .ui-select-search:focus-within { background: var(--surface-inset); }
+
+/* Stock pills stay readable in dark mode. */
+:root[data-theme="dark"] .app-main .stock-low { background: #3a2c12; color: #f2c879; }
+:root[data-theme="dark"] .app-main .stock-zero { background: #3a1f1c; color: #f3a69c; }
