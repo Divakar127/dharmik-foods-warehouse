@@ -45,6 +45,6 @@ This repository owns every source module and asset required for its build. `src/
 
 The services communicate through HTTP. Live management requires the backend, but installation and builds do not require its source files.
 
-Banner artwork should be 1500 × 536px to fill the storefront without losing content. Different proportions crop to fill. Editors control slide order, visibility, destinations, timing and uploads. Images can use backend local storage or configured Azure Blob Storage. AI campaign imagery is illustrative; representative photo source/license records are included in `src/shared/photo-manifest.json`.
+Banner artwork should be 1500 × 536px to fill the storefront without losing content. Different proportions crop to fill. Editors control slide order, visibility, destinations, timing and uploads. Images can use backend local storage or configured Azure Blob Storage. Campaign imagery is representative; photo source/license records are included in `src/shared/photo-manifest.json`.
 
 Do not commit `.env.local`, access keys, uploaded customer data or build output. GitHub Actions runs a standalone production build without private configuration.
