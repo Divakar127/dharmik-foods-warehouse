@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { request } from "../lib/api";
-import { sensitiveScopes, type ApiActivityPage, type ApiClient, type ApiClientList, type IssuedKey } from "../shared/partners";
+import { parseEmails, sensitiveScopes, type ApiActivityPage, type ApiClient, type ApiClientList, type ApiConnection, type IssuedKey } from "../shared/partners";
 
 const when = (value: string | null) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "Never";
 
@@ -47,7 +47,8 @@ function ConnectionGuide({ mcpUrl }: { mcpUrl: string }) {
     <summary>How partners connect</summary>
     <ol>
       <li>Add the partner here, choose what they may do, and issue a key. Send the key privately: it is shown only once.</li>
-      <li>The partner adds a remote MCP server to their agent with the address <code>{mcpUrl}</code> and the header <code>Authorization: Bearer &lt;their key&gt;</code>.</li>
+      <li><strong>Agents and code</strong> (Claude Code, Agent SDK, Cursor and similar): add a remote MCP server with the address <code>{mcpUrl}</code> and the header <code>Authorization: Bearer &lt;their key&gt;</code>.</li>
+      <li><strong>Claude.ai or ChatGPT</strong>: add a custom connector with the address <code>{mcpUrl}</code> and no other settings. A Dharmik Foods sign-in page opens; the partner approves with their key, or with Google if you list their email below.</li>
       <li>Their agent can then search and update the catalog within the permissions you granted. Every call appears in the partner’s activity below.</li>
     </ol>
     <p>Claude Code example: <code>claude mcp add --transport http dharmik {mcpUrl} --header &quot;Authorization: Bearer dmk_…&quot;</code></p>
@@ -65,12 +66,12 @@ function ScopePicker({ scopes, value, onChange, disabled }: { scopes: Record<str
 
 function CreatePartner({ scopes, onCreated, onCancel }: { scopes: Record<string, string>; onCreated: (id: string) => void; onCancel: () => void }) {
   const [name, setName] = useState(""), [email, setEmail] = useState(""), [notes, setNotes] = useState("");
-  const [chosen, setChosen] = useState<string[]>(["catalog:read"]), [rate, setRate] = useState(60);
+  const [chosen, setChosen] = useState<string[]>(["catalog:read"]), [rate, setRate] = useState(60), [emails, setEmails] = useState("");
   const [saving, setSaving] = useState(false), [error, setError] = useState("");
   async function submit(event: FormEvent) {
     event.preventDefault(); setSaving(true); setError("");
     try {
-      const client = await request<ApiClient>("/api/warehouse/api-clients", { method: "POST", body: JSON.stringify({ name, contact_email: email, notes, scopes: chosen, rate_limit_per_minute: rate }) });
+      const client = await request<ApiClient>("/api/warehouse/api-clients", { method: "POST", body: JSON.stringify({ name, contact_email: email, notes, scopes: chosen, rate_limit_per_minute: rate, sign_in_emails: parseEmails(emails) }) });
       onCreated(client.id);
     } catch (e) { setError((e as Error).message); } finally { setSaving(false); }
   }
@@ -80,6 +81,7 @@ function CreatePartner({ scopes, onCreated, onCancel }: { scopes: Record<string,
       <label>Contact email<input type="email" maxLength={254} value={email} onChange={e => setEmail(e.target.value)}/></label>
       <label>Calls per minute<input type="number" min={5} max={600} required value={rate} onChange={e => setRate(Number(e.target.value))}/></label>
       <label className="full">Internal notes<textarea maxLength={1000} rows={2} value={notes} onChange={e => setNotes(e.target.value)}/></label>
+      <SignInEmails value={emails} onChange={setEmails}/>
     </div>
     <ScopePicker scopes={scopes} value={chosen} onChange={setChosen} disabled={saving}/>
     {error && <p className="alert" role="alert">{error}</p>}
@@ -87,13 +89,20 @@ function CreatePartner({ scopes, onCreated, onCancel }: { scopes: Record<string,
   </form>;
 }
 
+const stored = (client: ApiClient) => ({ name: client.name, contact_email: client.contact_email, notes: client.notes, scopes: client.scopes, rate_limit_per_minute: client.rate_limit_per_minute, sign_in_emails: (client.sign_in_emails || []).join("\n") });
+
+function SignInEmails({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+  return <label className="full">Google sign-in emails <small>(optional) one per line. These Google accounts can approve Claude.ai or ChatGPT connections for this partner.</small>
+    <textarea rows={2} value={value} onChange={e => onChange(e.target.value)} placeholder="ops@partner.com" spellCheck={false}/></label>;
+}
+
 function PartnerDetail({ client, scopes, mcpUrl, onChanged }: { client: ApiClient; scopes: Record<string, string>; mcpUrl: string; onChanged: () => void }) {
-  const [form, setForm] = useState({ name: client.name, contact_email: client.contact_email, notes: client.notes, scopes: client.scopes, rate_limit_per_minute: client.rate_limit_per_minute });
+  const [form, setForm] = useState(stored(client));
   const [saving, setSaving] = useState(false), [error, setError] = useState(""), [notice, setNotice] = useState("");
   const [label, setLabel] = useState(""), [issued, setIssued] = useState<IssuedKey | null>(null);
   // After a save (new version), show the stored values.
-  useEffect(() => { setForm({ name: client.name, contact_email: client.contact_email, notes: client.notes, scopes: client.scopes, rate_limit_per_minute: client.rate_limit_per_minute }); }, [client.version]); // eslint-disable-line react-hooks/exhaustive-deps
-  const dirty = JSON.stringify(form) !== JSON.stringify({ name: client.name, contact_email: client.contact_email, notes: client.notes, scopes: client.scopes, rate_limit_per_minute: client.rate_limit_per_minute });
+  useEffect(() => { setForm(stored(client)); }, [client.version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const dirty = JSON.stringify(form) !== JSON.stringify(stored(client));
 
   async function patch(body: object, message: string) {
     setSaving(true); setError(""); setNotice("");
@@ -135,20 +144,47 @@ function PartnerDetail({ client, scopes, mcpUrl, onChanged }: { client: ApiClien
       <form className="issue-key" onSubmit={issue}><label>Key label (optional)<input maxLength={60} value={label} onChange={e => setLabel(e.target.value)} placeholder="e.g. Production agent"/></label><button className="primary" disabled={saving || client.status !== "active"}>Issue new key</button></form>
     </section>
 
-    <form className="partner-section" onSubmit={e => { e.preventDefault(); void patch(form, "Changes saved. New permissions apply to the partner’s next request."); }}>
+    <form className="partner-section" onSubmit={e => { e.preventDefault(); void patch({ ...form, sign_in_emails: parseEmails(form.sign_in_emails) }, "Changes saved. New permissions apply to the partner’s next request."); }}>
       <h3>Details and permissions</h3>
       <div className="form-grid">
         <label className="full">Partner name<input required minLength={2} maxLength={100} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })}/></label>
         <label>Contact email<input type="email" maxLength={254} value={form.contact_email} onChange={e => setForm({ ...form, contact_email: e.target.value })}/></label>
         <label>Calls per minute<input type="number" min={5} max={600} required value={form.rate_limit_per_minute} onChange={e => setForm({ ...form, rate_limit_per_minute: Number(e.target.value) })}/></label>
         <label className="full">Internal notes<textarea maxLength={1000} rows={2} value={form.notes} onChange={e => setForm({ ...form, notes: e.target.value })}/></label>
+        <SignInEmails value={form.sign_in_emails} onChange={next => setForm({ ...form, sign_in_emails: next })}/>
       </div>
       <ScopePicker scopes={scopes} value={form.scopes} onChange={next => setForm({ ...form, scopes: next })} disabled={saving}/>
       <div className="partner-actions"><small>{dirty ? "Unsaved changes" : "Saved"}</small><button className="primary" disabled={saving || !dirty}>{saving ? "Saving…" : "Save changes"}</button></div>
     </form>
 
+    <PartnerConnections clientId={client.id} version={client.version}/>
     <PartnerActivity clientId={client.id}/>
   </div>;
+}
+
+function PartnerConnections({ clientId, version }: { clientId: string; version: number }) {
+  const [items, setItems] = useState<ApiConnection[] | null>(null), [error, setError] = useState(""), [busy, setBusy] = useState(false), [revision, setRevision] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController(); setError("");
+    request<{ items: ApiConnection[] }>(`/api/warehouse/api-clients/${clientId}/connections`, { signal: controller.signal })
+      .then(result => { if (!controller.signal.aborted) setItems(result.items); })
+      .catch(e => { if (!controller.signal.aborted) setError((e as Error).message); });
+    return () => controller.abort();
+  }, [clientId, version, revision]);
+  async function revoke(connection: ApiConnection) {
+    if (!window.confirm(`Disconnect ${connection.app_name}? It stops working immediately; the partner can connect again by signing in.`)) return;
+    setBusy(true); setError("");
+    try { await request(`/api/warehouse/api-clients/${clientId}/connections/${connection.id}`, { method: "DELETE" }); setRevision(r => r + 1); }
+    catch (e) { setError((e as Error).message); } finally { setBusy(false); }
+  }
+  return <section className="partner-section"><h3>Connected apps</h3>
+    <p className="fine-print">Claude.ai, ChatGPT and other apps connected by signing in. Each keeps working until you disconnect it, suspend the partner, or revoke the key used to approve it.</p>
+    {error && <p className="alert" role="alert">{error}</p>}
+    <div className="table-wrap"><table><thead><tr><th>App</th><th>Approved with</th><th>Connected</th><th>Last active</th><th></th></tr></thead><tbody>
+      {items?.length ? items.map(item => <tr key={item.id}><td>{item.app_name || "App"}</td><td>{item.via}</td><td>{when(item.granted_at)}</td><td>{when(item.last_refreshed_at)}</td><td><button className="quiet-danger" disabled={busy} onClick={() => void revoke(item)}>Disconnect</button></td></tr>)
+        : <tr><td colSpan={5}>{items ? "No connected apps." : "Loading…"}</td></tr>}
+    </tbody></table></div>
+  </section>;
 }
 
 function PartnerActivity({ clientId }: { clientId: string }) {

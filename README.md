@@ -32,6 +32,8 @@ Deploy behind HTTPS and set the deployed warehouse origin in backend `CORS_ORIGI
 - revoke keys or suspend a partner;
 - review the activity log.
 
+Partners using Claude.ai or ChatGPT add a custom connector with just the MCP address. They then approve the connection on a Dharmik sign-in page, with their key or with Google. Google works only if their email is listed under **Google sign-in emails**. Staff can disconnect any app under **Connected apps**.
+
 Partner writes change production data and refresh the storefront immediately. Grant only the scopes a partner needs.
 
 Set `PUBLIC_API_URL` to the backend's public HTTPS origin, so the connection guide shows the right endpoint. It falls back to `API_URL`. Scope details are in the backend README.
