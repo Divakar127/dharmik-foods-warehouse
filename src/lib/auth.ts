@@ -6,8 +6,10 @@ const sign = (value: string) => createHmac("sha256", secret()).update(`dm-sessio
 export function equal(a: string, b: string) { const x = Buffer.from(a); const y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); }
 export function token() { const expires = String(Date.now() + 8 * 60 * 60 * 1000); return `${expires}.${sign(expires)}`; }
 export async function authorized() {
-  if (!secret()) return false;
+  // Read the cookie first: it marks every page as per-request. Checking the key first let builds
+  // without WAREHOUSE_API_KEY (Docker) prerender the signed-out layout and serve it to everyone.
   const value = (await cookies()).get(cookieName)?.value || "";
+  if (!secret()) return false;
   const [expires, signature, extra] = value.split(".");
   return !extra && /^\d+$/.test(expires || "") && Number(expires) > Date.now() && equal(signature || "", sign(expires));
 }
