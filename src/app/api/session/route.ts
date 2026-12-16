@@ -20,12 +20,14 @@ export async function POST(request: Request) {
   }
   attempts.delete(key);
   const response = NextResponse.json({ authenticated: true });
-  response.cookies.set(cookieName, token(), { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 8 * 60 * 60 });
+  // Lax, not strict: a strict cookie is withheld when staff open the warehouse from a link on another
+  // site, so the page renders signed out. Writes stay protected by the same-origin checks.
+  response.cookies.set(cookieName, token(), { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 8 * 60 * 60 });
   return response;
 }
 export async function DELETE(request: Request) {
   if (!sameOrigin(request)) return NextResponse.json({ error: "Invalid request origin" }, { status: 403 });
   const response = NextResponse.json({ authenticated: false });
-  response.cookies.set(cookieName, "", { httpOnly: true, sameSite: "strict", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });
+  response.cookies.set(cookieName, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });
   return response;
 }
