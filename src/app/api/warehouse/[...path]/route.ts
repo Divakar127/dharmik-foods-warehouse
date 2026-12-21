@@ -6,7 +6,7 @@ async function proxy(request: Request, { params }: { params: Promise<{ path: str
   if (request.method !== "GET" && !sameOrigin(request)) return Response.json({ error: "Invalid request origin" }, { status: 403 });
   const { path } = await params;
   const route = path.join("/");
-  if (!/^(families(\/[a-z0-9-]+)?|products(\/\d+)?|enquiries(\/[a-f0-9]{32})?|vendors(\/export|\/[a-f0-9]{32}(\/activity)?)?|audit|orders|homepage|delivery(\/preset)?|dashboard|customers(\/[a-f0-9]{32})?|media(\/config)?|api-clients(\/[a-f0-9]{32}(\/(keys|connections)(\/[a-f0-9]{32})?)?)?|api-activity)$/.test(route)) return Response.json({ error: "Not found" }, { status: 404 });
+  if (!/^(families(\/[a-z0-9-]+)?|products(\/\d+)?|enquiries(\/[a-f0-9]{32})?|vendors(\/export|\/[a-f0-9]{32}(\/activity)?)?|audit|orders(\/[a-f0-9]{32}(\/(status|shipment|tracking|refunds(\/[a-f0-9]{32}\/retry)?))?)?|returns(\/[a-f0-9]{32}\/action)?|reviews(\/[a-f0-9]{32}\/moderate)?|coupons(\/[A-Z0-9][A-Z0-9_-]{2,23})?|checkout-settings|slot-settings|loyalty-settings|reminder-settings|products\/\d+\/lots|lots(\/[a-f0-9]{32}(\/trace)?|\/write-off-expired)|stock-alerts|analytics|attention|shipping\/config|homepage|delivery(\/preset)?|dashboard|customers(\/[a-f0-9]{32})?|media(\/config)?|api-clients(\/[a-f0-9]{32}(\/(keys|connections)(\/[a-f0-9]{32})?)?)?|api-activity)$/.test(route)) return Response.json({ error: "Not found" }, { status: 404 });
   try {
     const query = new URL(request.url).search;
     const isUpload = route === "media" && request.method === "POST";

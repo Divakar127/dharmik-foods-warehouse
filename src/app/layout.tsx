@@ -20,6 +20,7 @@ import "./ui-controls.css";
 import "./app-shell.css";
 import "./product-editor.css";
 import "./charcoal.css";
+import "./operations.css";
 
 function storeOrigin() {
   try { const url = new URL(process.env.STOREFRONT_URL || "http://localhost:3000"); return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.origin : "http://localhost:3000"; }

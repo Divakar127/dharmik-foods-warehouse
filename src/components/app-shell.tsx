@@ -15,17 +15,25 @@ const icons: Record<string, ReactNode> = {
   partners: <><rect x="3" y="11" width="18" height="10" rx="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /><circle cx="12" cy="16" r="1.5" /></>,
   store: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v11H4z" /><path d="M10 20v-6h4v6" /></>,
   signout: <><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5M5 12h11" /></>,
+  inventory: <><path d="M4 20V9l8-5 8 5v11" /><path d="M8 20v-6h8v6M8 17h8" /></>,
+  star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
+  returns: <><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,
+  gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M5 12v9h14v-9M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zm0 0c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z" /></>,
+  tag: <><path d="M3 12V4h8l9 9-8 8-9-9z" /><circle cx="7.5" cy="8.5" r="1.5" /></>,
+  chart: <><path d="M4 20V4M4 20h16" /><path d="M8 16v-4M12 16V8M16 16v-6" /></>,
   external: <><path d="M14 4h6v6M20 4l-9 9" /><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></>,
 };
 const Icon = ({ name, size = 18 }: { name: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 
-const sections = [
-  { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }] },
-  { label: "Sales", links: [{ href: "/orders", label: "Orders", icon: "orders", hint: "Payments & dispatch" }, { href: "/customers", label: "Customers", icon: "customers", hint: "Accounts & history" }, { href: "/enquiries", label: "Enquiries", icon: "enquiries", hint: "Customer messages" }] },
+type NavLink = { href: string; label: string; icon: string; hint: string; badge?: keyof Attention };
+type Attention = { orders_to_ship: number; returns_open: number; reviews_pending: number; stock_alerts: number };
+const sections: { label: string; links: NavLink[] }[] = [
+  { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/inventory", label: "Inventory & lots", icon: "inventory", hint: "Batches, expiry, low stock", badge: "stock_alerts" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }, { href: "/reviews", label: "Reviews", icon: "star", hint: "Ratings to moderate", badge: "reviews_pending" }] },
+  { label: "Sales", links: [{ href: "/orders", label: "Orders", icon: "orders", hint: "Pack, ship & refund", badge: "orders_to_ship" }, { href: "/returns", label: "Returns", icon: "returns", hint: "Refunds & replacements", badge: "returns_open" }, { href: "/promotions", label: "Promotions & checkout", icon: "tag", hint: "Promo codes, COD, slots" }, { href: "/rewards", label: "Rewards & reminders", icon: "gift", hint: "Points, referrals, WhatsApp" }, { href: "/customers", label: "Customers", icon: "customers", hint: "Accounts & history" }, { href: "/enquiries", label: "Enquiries", icon: "enquiries", hint: "Customer messages" }] },
   { label: "Partnerships", links: [{ href: "/vendors", label: "Vendors", icon: "store", hint: "Applications & relationships" }, { href: "/partners", label: "Partner API", icon: "partners", hint: "Agent access & keys" }] },
-  { label: "Store", links: [{ href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
+  { label: "Store", links: [{ href: "/analytics", label: "Sales analytics", icon: "chart", hint: "Revenue, conversion, top products" }, { href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
 ];
-const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/partners", "Partner API"], ["/families", "Product families"], ["/orders", "Orders"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
+const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/partners", "Partner API"], ["/families", "Product families"], ["/orders", "Orders"], ["/returns", "Returns"], ["/reviews", "Reviews"], ["/promotions", "Promotions & checkout"], ["/rewards", "Rewards & reminders"], ["/inventory", "Inventory & lots"], ["/analytics", "Sales analytics"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
 
 type Crumb = { href: string; label: string };
 /** Where a page sits in the warehouse: section, page and (for detail pages) the item. */
@@ -34,7 +42,7 @@ function trail(path: string): Crumb[] {
   if (path === "/" || !section) return [{ href: "/", label: "Products" }];
   const link = section.links.find(item => path === item.href || path.startsWith(`${item.href}/`))!;
   const crumbs: Crumb[] = [{ href: section.links[0].href, label: section.label }, { href: link.href, label: link.label }];
-  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : path === "/vendors/new" ? "Add vendor" : link.href === "/vendors" ? "Vendor profile" : "Details" });
+  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : link.href === "/orders" ? "Order details" : path === "/vendors/new" ? "Add vendor" : link.href === "/vendors" ? "Vendor profile" : "Details" });
   return crumbs;
 }
 /** The page one level up: a detail page goes to its list, a section page goes to Products. */
@@ -48,7 +56,14 @@ export const useStoreUrl = () => useContext(StoreUrl);
 export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl: string }) {
   const path = usePathname() || "/";
   const router = useRouter();
-  const [open, setOpen] = useState(false), [leaving, setLeaving] = useState(false);
+  const [open, setOpen] = useState(false), [leaving, setLeaving] = useState(false), [attention, setAttention] = useState<Attention | null>(null);
+  // Counts of work waiting, refreshed on navigation and every two minutes.
+  useEffect(() => {
+    let live = true;
+    const load = () => fetch("/api/warehouse/attention", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(data => { if (live && data) setAttention(data); }).catch(() => {});
+    load(); const timer = setInterval(load, 120000);
+    return () => { live = false; clearInterval(timer); };
+  }, [path]);
   // Count navigations inside the warehouse, so Back only uses browser history when it leads back into the warehouse.
   const visits = useRef<string[]>([]);
   useEffect(() => { if (visits.current[visits.current.length - 1] !== path) visits.current.push(path); }, [path]);
@@ -83,7 +98,7 @@ export function AppShell({ children, storeUrl }: { children: ReactNode; storeUrl
         {sections.map(section => <div key={section.label} className="app-nav-section">
           <p>{section.label}</p>
           {section.links.map(link => <Link key={link.href} href={link.href} className={active(link.href) ? "is-active" : undefined} aria-current={active(link.href) ? "page" : undefined}>
-            <Icon name={link.icon} /><span><strong>{link.label}</strong><small>{link.hint}</small></span>
+            <Icon name={link.icon} /><span><strong>{link.label}</strong><small>{link.hint}</small></span>{link.badge && attention && attention[link.badge] > 0 && <em className="app-nav-badge" aria-label={`${attention[link.badge]} waiting`}>{attention[link.badge] > 99 ? "99+" : attention[link.badge]}</em>}
           </Link>)}
         </div>)}
       </nav>
