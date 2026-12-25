@@ -138,3 +138,9 @@ a.ops-tile:hover { border-color:var(--action-primary); }
 .ops-slot-schedule td { font-variant-numeric:tabular-nums; }
 .ops-slot-schedule td.is-full { color:var(--danger-text, #a33); font-weight:600; }
 .ops-form h3 { font-size:14px; margin:22px 0 6px; }
+
+/* Combos and gifts */
+.ops-pick { display:flex; justify-content:space-between; gap:14px; align-items:center; padding:8px 0; border-bottom:1px solid var(--line); font-size:13px; }
+.ops-pick small { color:var(--text-secondary); }
+.ops-gift-message { white-space:pre-line; overflow-wrap:anywhere; }
+.ops-gift h3 { margin-top:0; }

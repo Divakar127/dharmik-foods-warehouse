@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { request } from "../lib/api";
+import { RestockPanel } from "./restock-panel";
 import { Feedback, Heading, day, useAction, useResource, when } from "./ops-shared";
 
 type StockRow = { product_id: number; name: string; sku: string; stock: number; threshold: number; location: string };
@@ -37,6 +38,7 @@ export function InventoryDesk() {
           {[...(data?.expired || []), ...(data?.expiring || [])].map((l, i) => <tr key={(l.lot_id || "p") + i}><td><strong>{l.name}</strong><small>{l.sku}</small></td><td>{l.lot_code || "—"}</td><td>{l.quantity}</td><td className={l.best_before < new Date().toISOString().slice(0, 10) ? "tone-danger" : "tone-warn"}>{day(l.best_before)}</td><td><button className="secondary" onClick={() => open(l.product_id)}>Lots</button></td></tr>)}</tbody></table></div>}
         <p className="ops-muted">Expired lots stop selling automatically within the hour; writing off records the loss.</p></section>
     </div>
+    <RestockPanel/>
     <form className="ops-toolbar" onSubmit={e => { e.preventDefault(); const id = Number(lookup); if (id > 0) open(id); }}><label>Product ID<input inputMode="numeric" pattern="\d+" value={lookup} onChange={e => setLookup(e.target.value)} placeholder="e.g. 12"/></label><button className="secondary">Open lots</button><span className="ops-muted">The product ID is in the product editor's address bar.</span></form>
     {product && <LotPanel key={product} productId={product} onChange={reload}/>}
   </main>;
