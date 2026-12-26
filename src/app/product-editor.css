@@ -100,3 +100,8 @@ dialog.product-editor .alert { margin: 0 24px 10px; }
   dialog.product-editor[open], .pp-card, .pp-price, .pp-offer, .pp-badge, .pp-head > span i { animation: none; }
   .pp-band, .pp-bar i, .pp-meters i { transition: none; }
 }
+.product-matches { margin: 0 24px 12px; padding: 16px; border-radius: 8px; background: var(--surface-2, var(--surface)); border: 1px solid var(--border); font-size: 13px; }
+.product-matches h3 { margin: 0 0 4px; font-size: 15px; font-weight: 600; } .product-matches p { margin: 0 0 8px; }
+.product-matches ul { list-style: none; margin: 0 0 12px; padding: 0; max-height: 200px; overflow-y: auto; }
+.product-matches li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border); }
+.product-matches em { margin-left: 8px; font-style: normal; font-weight: 600; }
