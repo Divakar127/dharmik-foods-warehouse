@@ -1,0 +1,33 @@
+.themes-live { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; margin:0 0 22px; padding:14px 18px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+.themes-live span,.themes-live small { color:var(--text-secondary); font-size:13px; }
+.themes-live strong { font-size:17px; font-weight:600; }
+.themes-group { margin-bottom:28px; }
+.themes-group h2 { margin:0 0 12px; font-size:15px; font-weight:600; }
+.themes-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(208px,1fr)); gap:16px; }
+.theme-card { overflow:hidden; border:1px solid var(--border); border-radius:12px; background:var(--surface); }
+.theme-card.is-on { border-color:var(--action-primary); box-shadow:0 0 0 1px var(--action-primary); }
+.theme-card { display:flex; flex-direction:column; }
+.theme-card-foot { margin-top:auto; }
+.theme-card-body { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; padding:14px 16px 10px; }
+.theme-card h3 { margin:0; font-size:15px; font-weight:600; }
+.theme-card p { margin:3px 0; color:var(--text-secondary); font-size:13px; }
+.theme-card small { color:var(--text-secondary); font-size:12px; }
+.theme-card-foot { display:flex; align-items:center; justify-content:space-between; padding:0 16px 12px; font-size:13px; color:var(--text-secondary); }
+.theme-card.is-on .theme-card-foot span { color:var(--success-text); font-weight:600; }
+.theme-card-foot a { padding:6px 0; color:var(--text-strong); font-weight:500; text-decoration:underline; text-underline-offset:3px; }
+html .theme-switch { flex:none; position:relative; width:46px; height:26px; min-height:0; margin-top:2px; padding:0; border:0; border-radius:999px; background:var(--cc-400); cursor:pointer; transition:background .15s; }
+html .theme-switch span { position:absolute; top:3px; left:3px; width:20px; height:20px; border-radius:50%; background:#fff; transition:transform .15s; }
+html .theme-switch[aria-checked=true] { background:#2f7d46; }
+html .theme-switch[aria-checked=true] span { transform:translateX(20px); }
+html .theme-switch:disabled { cursor:default; opacity:1; }
+html .theme-switch[aria-busy=true] { opacity:.6; }
+
+/* The store in miniature: always the store's light colours, whichever theme the warehouse uses. */
+.theme-sample { --head:var(--s-header,#e9eee2); position:relative; height:150px; overflow:hidden; background:var(--s-page,#f8f8f0); }
+.theme-sample-head { display:flex; align-items:center; gap:12px; height:82px; padding:0 16px 0 24px; background:var(--head); }
+.theme-sample-head img { display:block; width:132px; height:auto; border-radius:5px; }
+.theme-sample-head b { flex:none; width:26px; margin-left:auto; height:20px; border-radius:20px; background:var(--s-ink,#3d5b45); }
+.theme-sample .season-garland { position:absolute; left:0; top:82px; }
+.theme-sample-page { display:flex; align-items:flex-end; height:68px; padding:0 16px 10px; }
+.theme-sample-page em { overflow:hidden; max-width:100%; padding:3px 10px; border-radius:20px; background:var(--s-ink); color:#fff; font:500 11px/1.6 "Instrument Sans","Noto Sans Tamil",sans-serif; white-space:nowrap; text-overflow:ellipsis; }
+@media(prefers-reduced-motion:reduce) { html .theme-switch,html .theme-switch span { transition:none; } }

@@ -1,0 +1,22 @@
+/* Colours of each seasonal look, and how its artwork sits on the logo and header.
+   The storefront and the warehouse keep identical copies of this file and seasons.tsx. */
+[data-season="spring"] { --s-ink:#8a2f5c; --s-hover:#6d2147; --s-page:#fdf7f8; --s-header:#fbe3ea; --s-accent:#f3a3c4; --s-deep:#4a1a35; }
+[data-season="summer"] { --s-ink:#8a4500; --s-hover:#6b3500; --s-page:#fffaef; --s-header:#ffe7b5; --s-accent:#f8b83c; --s-deep:#552c06; }
+[data-season="monsoon"] { --s-ink:#1b5866; --s-hover:#12434f; --s-page:#f3f8f8; --s-header:#d3e8ea; --s-accent:#7cc7d3; --s-deep:#12383f; }
+[data-season="autumn"] { --s-ink:#8a3b12; --s-hover:#6c2c0b; --s-page:#fcf7f0; --s-header:#f3dcc2; --s-accent:#eba452; --s-deep:#4a2210; }
+[data-season="winter"] { --s-ink:#2b4a78; --s-hover:#1f3860; --s-page:#f5f8fc; --s-header:#dce7f4; --s-accent:#a3c4e8; --s-deep:#16294a; }
+[data-season="christmas"] { --s-ink:#a11d2b; --s-hover:#7f1420; --s-page:#fcf9f5; --s-header:#dcebdf; --s-accent:#e9bd62; --s-deep:#123d29; }
+[data-season="new-year"] { --s-ink:#2d2a6e; --s-hover:#201d55; --s-page:#f9f8fd; --s-header:#e2e0f5; --s-accent:#e5b94e; --s-deep:#15133d; }
+[data-season="pongal"] { --s-ink:#3a641d; --s-hover:#2a4c12; --s-page:#fffbee; --s-header:#fdeab0; --s-accent:#f5b62e; --s-deep:#2b4714; }
+[data-season="tamil-new-year"] { --s-ink:#8c1d3f; --s-hover:#6d1430; --s-page:#fffaf3; --s-header:#fde3c8; --s-accent:#f0b43a; --s-deep:#4f1025; }
+[data-season="deepavali"] { --s-ink:#6a1b6e; --s-hover:#521255; --s-page:#fdf8fc; --s-header:#f3def1; --s-accent:#f5b13a; --s-deep:#35103a; }
+
+/* The logo keeps its own shape; the artwork may hang a little outside it. */
+.season-logo { position:relative; display:inline-block; flex-shrink:0; line-height:0; }
+.season-logo-art { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+.season-garland { display:block; pointer-events:none; }
+.season-flame { transform-box:fill-box; transform-origin:50% 100%; animation:season-flicker 1.5s ease-in-out infinite alternate; }
+.season-bulb { animation:season-glow 2.2s ease-in-out infinite alternate; }
+@keyframes season-flicker { 0% { transform:scale(1); } 40% { transform:scale(.93,1.07) skewX(2deg); } 100% { transform:scale(1.04,.95) skewX(-2deg); } }
+@keyframes season-glow { to { opacity:.6; } }
+@media(prefers-reduced-motion:reduce) { .season-flame,.season-bulb { animation:none; } }
