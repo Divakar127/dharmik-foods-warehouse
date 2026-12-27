@@ -11,7 +11,7 @@ export type ApiConnection = { id: string; app_name: string; via: string; scopes:
 export type ApiActivityPage = { items: ApiActivity[]; total: number; page: number; page_size: number };
 
 // Scopes that expose private data or can remove things get an extra warning in the editor.
-export const sensitiveScopes = new Set(["customers:read", "products:delete"]);
+export const sensitiveScopes = new Set(["customers:read", "products:delete", "orders:read", "orders:write", "refunds:write", "support:manage", "settings:manage", "vendors:manage"]);
 
 /** Emails typed one per line or comma-separated, as the API expects them. */
 export const parseEmails = (text: string) => text.split(/[\s,;]+/).map(v => v.trim().toLowerCase()).filter(Boolean);
