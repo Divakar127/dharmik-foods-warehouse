@@ -9,8 +9,8 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -35,7 +35,7 @@ jobs:
       SITE: /subscriptions/a45f49a8-cb26-4830-b61c-62be65924f99/resourceGroups/dharmik-foods-prod/providers/Microsoft.Web/sites/dharmik-foods-warehouse/config/web?api-version=2023-12-01
       HEALTH: https://dharmik-foods-warehouse.azurewebsites.net/api/health
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Name this release
         run: echo "RELEASE=release-$(date -u +%Y%m%d)-${GITHUB_SHA::7}" >> "$GITHUB_ENV"
       - uses: azure/login@v2
