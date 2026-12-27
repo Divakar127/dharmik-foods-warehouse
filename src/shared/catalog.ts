@@ -1,5 +1,5 @@
 export { categories, categoryGroups, departmentFor, isFoodCategory, normalizeCategory } from "./taxonomy";
-export const collections = ["Everyday nourishment", "Mindful sugar", "Hydration", "Balanced eating", "Diabetes-Friendly Picks", "General essentials"] as const;
+export const collections = ["Everyday nourishment", "Mindful sugar", "Hydration", "Balanced eating", "High in fibre, low in sugar", "General essentials"] as const;
 export type Product = {
   family_slug?:string; variety_name?:string; brand?:string; preparation?:string; taste_notes?:string; best_for?:string; variety_group?:string; swatch?:string; flavour_level?:number; effort_level?:number;
   variant_group?: string; variant_label?: string; variants?: Product[];

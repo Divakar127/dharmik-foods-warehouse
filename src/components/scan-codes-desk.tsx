@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { request } from "../lib/api";
-import { codeShape, diabetesShelf, downloadPng, downloadSvg, familyItem, productItem, scanAddress, type ScanItem } from "../lib/scan-codes";
+import { codeShape, fibreShelf, downloadPng, downloadSvg, familyItem, productItem, scanAddress, type ScanItem } from "../lib/scan-codes";
 import type { ProductPage } from "../shared/catalog";
 import type { ProductFamily } from "../shared/families";
 import { useStoreUrl } from "./app-shell";
@@ -47,7 +47,7 @@ export function ScanCodesDesk() {
   useEffect(() => setMounted(true), []);
   useEffect(() => { const timer = setTimeout(() => setSearch(query.trim()), 300); return () => clearTimeout(timer); }, [query]);
 
-  const shelves = [diabetesShelf, ...(families.data?.items || []).filter(f => f.status === "published" && f.variety_count > 0).map(familyItem)];
+  const shelves = [fibreShelf, ...(families.data?.items || []).filter(f => f.status === "published" && f.variety_count > 0).map(familyItem)];
   const toggle = (item: ScanItem) => setChosen(list => list.some(other => same(other, item)) ? list.filter(other => !same(other, item)) : [...list, item]);
   const edit = (code: string, change: Partial<ScanItem>) => setChosen(list => list.map(item => item.code === code ? { ...item, ...change } : item));
   const { perPage, page, width, height } = styles[style];
@@ -102,7 +102,7 @@ export function ScanCodesDesk() {
             <label>Why scan it<input maxLength={60} value={item.call} onFocus={() => setShown(Math.floor(index / perPage))} onChange={event => edit(item.code, { call: event.target.value })}/></label>
             <div className="sk-download"><Code address={address} label={item.name}/><div><button type="button" className="secondary" onClick={() => void downloadPng(address, item)}><DownloadIcon/>Download QR code</button><div className="sk-links"><button type="button" onClick={() => downloadSvg(address, item)}>For a printing shop (SVG)</button><a href={address} target="_blank" rel="noopener noreferrer">Open the page</a></div></div></div>
           </li>; })}</ul></div>
-          : <div className="sk-empty"><Code address={scanAddress(store, diabetesShelf.code)} label="the Diabetes-friendly shelf"/><p>Pick a shelf or a food on the left. Its sign appears here, ready to print. To get only the QR code, use the download button beside its name.</p></div>}
+          : <div className="sk-empty"><Code address={scanAddress(store, fibreShelf.code)} label="the “High in fibre, low in sugar” shelf"/><p>Pick a shelf or a food on the left. Its sign appears here, ready to print. To get only the QR code, use the download button beside its name.</p></div>}
       </section>
     </div>
     <p className="ops-muted sk-tip">Before the stall opens, print one sheet and scan it with an iPhone and an Android phone. Print at 100% size, on matt paper, and replace price tags when a price changes.</p>

@@ -4,11 +4,11 @@ import type { ProductFamily } from "../shared/families";
 
 /*
  * What the store's /s/<code> address understands (src/shared/scan.ts in the storefront):
- * p<number> for one product, "diabetes-friendly" for that shelf, or a product family's web name.
+ * p<number> for one product, "high-fibre-low-sugar" for that shelf, or a product family's web name.
  */
 export type ScanItem = { code: string; kind: "shelf" | "food"; name: string; title: string; note: string; call: string; image: string; price: string; pack: string };
 
-export const diabetesShelf: ScanItem = { code: "diabetes-friendly", kind: "shelf", name: "Diabetes-friendly picks", title: "Diabetes-friendly picks", note: "Fibre, sugar and protein side by side", call: "Scan to compare fibre, sugar and protein", image: "/campaigns/nuts.webp", price: "", pack: "" };
+export const fibreShelf: ScanItem = { code: "high-fibre-low-sugar", kind: "shelf", name: "High in fibre, low in sugar", title: "High in fibre, low in sugar", note: "Fibre, sugar and protein side by side", call: "Scan to compare fibre, sugar and protein", image: "/campaigns/nuts.webp", price: "", pack: "" };
 export const familyItem = (family: ProductFamily): ScanItem => ({ code: family.slug, kind: "shelf", name: family.name, title: family.name, note: `${family.variety_count} ${family.variety_count === 1 ? "kind" : "kinds"} to choose from`, call: "Scan to compare every kind", image: family.image_url, price: "", pack: "" });
 const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
 export const productItem = (p: Product): ScanItem => {
