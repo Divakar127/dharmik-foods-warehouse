@@ -1,7 +1,8 @@
 import { collections, type Product } from "../shared/catalog";
+import type { ProductPoint } from "../shared/product-highlights";
 import { isFoodCategory, normalizeCategory } from "../shared/taxonomy";
 
-export const blank = { family_slug: "", variety_name: "", brand: "", preparation: "", taste_notes: "", best_for: "", variety_group: "", swatch: "", flavour_level: 0, effort_level: 0, compare_at_price: "", badge_text: "", badge_tone: "navy" as "navy" | "green" | "amber", show_discount: true, show_stock: true, low_stock_threshold: 10, force_sold_out: false, gallery_images: [] as string[], search_aliases: [] as string[], sugar_smart: false, glycemic_index: "" as number | "", glycemic_source: "", carbohydrate_g: "", sku: "", name: "", description: "", price: "", category: "" as string, collection: collections[0] as string, pack_size: "", variant_group: "", variant_label: "", ingredients: "", allergens: "", storage: "", origin: "", image_url: "", image_credit: "", image_source: "", stock: 0, location: "A-01", best_before: "", status: "draft" as "draft" | "published", protein_g: "0", fibre_g: "0", sugar_g: "0", nutrition_basis: "per 100 g" };
+export const blank = { family_slug: "", variety_name: "", brand: "", preparation: "", taste_notes: "", best_for: "", variety_group: "", swatch: "", flavour_level: 0, effort_level: 0, compare_at_price: "", badge_text: "", badge_tone: "navy" as "navy" | "green" | "amber", show_discount: true, show_stock: true, low_stock_threshold: 10, force_sold_out: false, gallery_images: [] as string[], good_points: [] as ProductPoint[], avoid_points: [] as ProductPoint[], auto_good_points: true, how_to_use: "", search_aliases: [] as string[], sugar_smart: false, glycemic_index: "" as number | "", glycemic_source: "", carbohydrate_g: "", sku: "", name: "", description: "", price: "", category: "" as string, collection: collections[0] as string, pack_size: "", variant_group: "", variant_label: "", ingredients: "", allergens: "", storage: "", origin: "", image_url: "", image_credit: "", image_source: "", stock: 0, location: "A-01", best_before: "", status: "draft" as "draft" | "published", protein_g: "0", fibre_g: "0", sugar_g: "0", nutrition_basis: "per 100 g" };
 export type Draft = typeof blank;
 export type Key = keyof Draft;
 
@@ -22,6 +23,7 @@ export function varietyOf(product: Product): Draft {
   return { ...draft, sku: "", variant_label: "", ...(draft.family_slug ? { variety_name: "", variant_group: "" } : {}), stock: 0, status: "draft" };
 }
 
+const written = (points: ProductPoint[]) => points.filter(point => point.title.trim() || point.detail.trim());
 /** What the server expects, with half-typed list entries dropped. */
 export const bodyOf = (draft: Draft) => ({
   ...draft,
@@ -29,6 +31,7 @@ export const bodyOf = (draft: Draft) => ({
   glycemic_index: draft.glycemic_index === "" ? null : Number(draft.glycemic_index),
   gallery_images: draft.gallery_images.map(value => value.trim()).filter(Boolean),
   search_aliases: draft.search_aliases.map(value => value.trim()).filter(Boolean),
+  good_points: written(draft.good_points), avoid_points: written(draft.avoid_points),
 });
 
 /** The first thing that still has to be filled or fixed, in words anyone can act on. */
@@ -50,6 +53,11 @@ export function problems(draft: Draft): { key: Key; text: string }[] {
   need("allergens", !has("allergens"), food ? "Add the allergy information" : "Add the safety and care information");
   need("storage", !has("storage"), "Add how to store it");
   need("origin", !has("origin"), "Add where it comes from");
+  for (const [key, name] of [["good_points", "good point"], ["avoid_points", "warning"]] as const) {
+    const titles = written(draft[key]).map(point => point.title.trim().toLowerCase());
+    need(key, titles.some(title => title.length < 2), `Give each ${name} a few words, or remove it`);
+    need(key, titles.some((title, index) => title.length > 1 && titles.indexOf(title) !== index), `Two of the ${name}s say the same thing`);
+  }
   if (food) {
     need("protein_g", Number(draft.protein_g) + Number(draft.fibre_g) + Number(draft.sugar_g) > 100, "Protein, fibre and sugar together cannot be more than 100 g");
     need("carbohydrate_g", has("carbohydrate_g") && Number(draft.sugar_g) > Number(draft.carbohydrate_g), "Sugar cannot be more than the total carbohydrate");

@@ -134,6 +134,7 @@ html .app-topbar-signout { display: none; }
   html .app-sidebar-mobile .theme-toggle { min-height: 38px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--side-line); background: transparent; color: var(--side-text); font-size: 13px; }
   html .app-topbar { min-height: 52px; background: var(--side-bg); border-bottom-color: var(--side-line); color: #fff; }
   html .app-menu-button, html .app-back-compact, html .app-topbar-signout { color: #fff; }
+  html .app-back-compact { background: transparent; }
   html .app-menu-button:hover, html .app-back-compact:hover { background: var(--side-hover); }
   html .app-topbar-title { flex: 1; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   html .app-topbar-signout { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 1px solid var(--side-line); border-radius: 8px; background: transparent; cursor: pointer; }

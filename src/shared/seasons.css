@@ -1,22 +1,35 @@
 /* Colours of each seasonal look, and how its artwork sits on the logo and header.
-   The storefront and the warehouse keep identical copies of this file and seasons.tsx. */
-[data-season="spring"] { --s-ink:#8a2f5c; --s-hover:#6d2147; --s-page:#fdf7f8; --s-header:#fbe3ea; --s-accent:#f3a3c4; --s-deep:#4a1a35; }
-[data-season="summer"] { --s-ink:#8a4500; --s-hover:#6b3500; --s-page:#fffaef; --s-header:#ffe7b5; --s-accent:#f8b83c; --s-deep:#552c06; }
-[data-season="monsoon"] { --s-ink:#1b5866; --s-hover:#12434f; --s-page:#f3f8f8; --s-header:#d3e8ea; --s-accent:#7cc7d3; --s-deep:#12383f; }
-[data-season="autumn"] { --s-ink:#8a3b12; --s-hover:#6c2c0b; --s-page:#fcf7f0; --s-header:#f3dcc2; --s-accent:#eba452; --s-deep:#4a2210; }
-[data-season="winter"] { --s-ink:#2b4a78; --s-hover:#1f3860; --s-page:#f5f8fc; --s-header:#dce7f4; --s-accent:#a3c4e8; --s-deep:#16294a; }
-[data-season="christmas"] { --s-ink:#a11d2b; --s-hover:#7f1420; --s-page:#fcf9f5; --s-header:#dcebdf; --s-accent:#e9bd62; --s-deep:#123d29; }
-[data-season="new-year"] { --s-ink:#2d2a6e; --s-hover:#201d55; --s-page:#f9f8fd; --s-header:#e2e0f5; --s-accent:#e5b94e; --s-deep:#15133d; }
-[data-season="pongal"] { --s-ink:#3a641d; --s-hover:#2a4c12; --s-page:#fffbee; --s-header:#fdeab0; --s-accent:#f5b62e; --s-deep:#2b4714; }
-[data-season="tamil-new-year"] { --s-ink:#8c1d3f; --s-hover:#6d1430; --s-page:#fffaf3; --s-header:#fde3c8; --s-accent:#f0b43a; --s-deep:#4f1025; }
-[data-season="deepavali"] { --s-ink:#6a1b6e; --s-hover:#521255; --s-page:#fdf8fc; --s-header:#f3def1; --s-accent:#f5b13a; --s-deep:#35103a; }
+   --s-panel/-2: the silk. --m1/2/3: the metal, light to dark. The rest tint the page, lightly.
+   The storefront and the warehouse keep identical copies of this file, seasons.tsx and season-logo.tsx. */
+[data-season],[data-look] { --m1:#fbeec2; --m2:#d9b25a; --m3:#a77a2a; }
+[data-season="spring"],[data-look="spring"] { --s-panel:#6a2a50; --s-panel-2:#43162f; --m1:#fde6dc; --m2:#e0ab98; --m3:#b0705f; --s-ink:#6a2a50; --s-hover:#52203e; --s-page:#fdfbf9; --s-header:#f9f3f1; --s-accent:#e0ab98; --s-deep:#3a1429; }
+[data-season="summer"],[data-look="summer"] { --s-panel:#7a4a12; --s-panel-2:#4c2b08; --m1:#fff3cf; --m2:#efca78; --m3:#bd8a30; --s-ink:#74440f; --s-hover:#5a340a; --s-page:#fdfcf8; --s-header:#faf5ea; --s-accent:#e7bd62; --s-deep:#402507; }
+[data-season="monsoon"],[data-look="monsoon"] { --s-panel:#14505a; --s-panel-2:#0a2f37; --m1:#f7fbfb; --m2:#bfced1; --m3:#859a9f; --s-ink:#14505a; --s-hover:#0e3d45; --s-page:#fbfcfb; --s-header:#f1f5f4; --s-accent:#b4cace; --s-deep:#0a2c33; }
+[data-season="autumn"],[data-look="autumn"] { --s-panel:#6b2c1c; --s-panel-2:#40160d; --m1:#ffe3c8; --m2:#dc9a6b; --m3:#a5633a; --s-ink:#742f1d; --s-hover:#592315; --s-page:#fdfbf8; --s-header:#f8f2ec; --s-accent:#dc9a6b; --s-deep:#3a150c; }
+[data-season="winter"],[data-look="winter"] { --s-panel:#2c456b; --s-panel-2:#172740; --m1:#fbfdff; --m2:#c3cfde; --m3:#8797ac; --s-ink:#2c456b; --s-hover:#203452; --s-page:#fbfcfd; --s-header:#f2f5f8; --s-accent:#b9c8db; --s-deep:#152339; }
+[data-season="christmas"],[data-look="christmas"] { --s-panel:#17503a; --s-panel-2:#0a2c1f; --s-ink:#8a1c2a; --s-hover:#6d1420; --s-page:#fdfcf9; --s-header:#f4f5ef; --s-accent:#d9b25a; --s-deep:#0c3122; }
+[data-season="new-year"],[data-look="new-year"] { --s-panel:#23254f; --s-panel-2:#0d0e26; --s-ink:#292b5c; --s-hover:#1c1e45; --s-page:#fcfcfb; --s-header:#f5f4f1; --s-accent:#d9b25a; --s-deep:#101129; }
+[data-season="pongal"],[data-look="pongal"] { --s-panel:#41601c; --s-panel-2:#22380b; --s-ink:#3d5b1b; --s-hover:#2d4512; --s-page:#fdfcf6; --s-header:#f8f5e6; --s-accent:#e0b64f; --s-deep:#20340b; }
+[data-season="tamil-new-year"],[data-look="tamil-new-year"] { --s-panel:#8a1a34; --s-panel-2:#530c1d; --s-ink:#8a1a34; --s-hover:#6c1227; --s-page:#fdfbf7; --s-header:#faf4ea; --s-accent:#e0b64f; --s-deep:#450a18; }
+[data-season="deepavali"],[data-look="deepavali"] { --s-panel:#542058; --s-panel-2:#2c0d31; --s-ink:#5a2360; --s-hover:#44194a; --s-page:#fdfbf8; --s-header:#f9f4ee; --s-accent:#e0b64f; --s-deep:#2a0d2e; }
 
-/* The logo keeps its own shape; the artwork may hang a little outside it. */
-.season-logo { position:relative; display:inline-block; flex-shrink:0; line-height:0; }
-.season-logo-art { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
-.season-garland { display:block; pointer-events:none; }
-.season-flame { transform-box:fill-box; transform-origin:50% 100%; animation:season-flicker 1.5s ease-in-out infinite alternate; }
-.season-bulb { animation:season-glow 2.2s ease-in-out infinite alternate; }
-@keyframes season-flicker { 0% { transform:scale(1); } 40% { transform:scale(.93,1.07) skewX(2deg); } 100% { transform:scale(1.04,.95) skewX(-2deg); } }
-@keyframes season-glow { to { opacity:.6; } }
-@media(prefers-reduced-motion:reduce) { .season-flame,.season-bulb { animation:none; } }
+/* The logo */
+.season-logo { position:relative; display:inline-block; flex-shrink:0; overflow:hidden; line-height:0; border-radius:6px; background:linear-gradient(115deg,var(--s-panel),var(--s-panel-2)); }
+.season-logo>svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.season-logo>img { position:relative; border-radius:0!important; }
+@supports(mask-size:100% 100%) or (-webkit-mask-size:100% 100%) { @media screen { .season-logo>img { opacity:0; } } } /* The foil below shows the same shape. */
+.season-engraving { fill:none; stroke:var(--m2); stroke-width:3.5; stroke-linecap:round; stroke-linejoin:round; }
+.season-engraving { opacity:.5; }
+.season-engraving .is-solid { fill:var(--m2); stroke:none; }
+.season-frame { fill:none; stroke:var(--m2); stroke-width:3; opacity:.7; }
+/* Metal over the mark and ivory over the letters, in the exact shape of the logo file. */
+.season-foil { position:absolute; inset:0; overflow:hidden; background:linear-gradient(90deg,#0000 34%,#fffaf0 34%),linear-gradient(135deg,var(--m3) 4%,var(--m2) 12%,var(--m1) 18%,var(--m2) 25%,var(--m3) 34%); -webkit-mask:var(--art) center/100% 100% no-repeat; mask:var(--art) center/100% 100% no-repeat; }
+.season-foil::after { content:""; position:absolute; inset:0; background:linear-gradient(105deg,#fff0 40%,#ffffffd9 50%,#fff0 60%); transform:translateX(-100%); animation:season-sheen 9s ease-in-out 1.2s infinite; }
+@keyframes season-sheen { 0% { transform:translateX(-100%); } 22%,100% { transform:translateX(100%); } }
+
+/* The woven border */
+.season-border { display:block; color:var(--m2); fill:currentColor; pointer-events:none; }
+.season-border-silk { fill:var(--s-panel); }
+@media(prefers-reduced-motion:reduce) { .season-foil::after { animation:none; } }
+@media print { .season-foil { display:none; } .season-logo { print-color-adjust:exact; -webkit-print-color-adjust:exact; } }
+@media(forced-colors:active) { .season-logo,.season-foil { forced-color-adjust:none; } }

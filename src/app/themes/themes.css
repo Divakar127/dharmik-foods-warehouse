@@ -27,7 +27,7 @@ html .theme-switch[aria-busy=true] { opacity:.6; }
 .theme-sample-head { display:flex; align-items:center; gap:12px; height:82px; padding:0 16px 0 24px; background:var(--head); }
 .theme-sample-head img { display:block; width:132px; height:auto; border-radius:5px; }
 .theme-sample-head b { flex:none; width:26px; margin-left:auto; height:20px; border-radius:20px; background:var(--s-ink,#3d5b45); }
-.theme-sample .season-garland { position:absolute; left:0; top:82px; }
+.theme-sample .season-border { position:absolute; left:0; top:82px; }
 .theme-sample-page { display:flex; align-items:flex-end; height:68px; padding:0 16px 10px; }
-.theme-sample-page em { overflow:hidden; max-width:100%; padding:3px 10px; border-radius:20px; background:var(--s-ink); color:#fff; font:500 11px/1.6 "Instrument Sans","Noto Sans Tamil",sans-serif; white-space:nowrap; text-overflow:ellipsis; }
+.theme-sample-page em { overflow:hidden; max-width:100%; color:var(--s-ink); font:500 12px/1.6 "Instrument Sans","Noto Sans Tamil",sans-serif; white-space:nowrap; text-overflow:ellipsis; }
 @media(prefers-reduced-motion:reduce) { html .theme-switch,html .theme-switch span { transition:none; } }

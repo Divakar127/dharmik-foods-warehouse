@@ -6,7 +6,9 @@ import { collections, money, type Product } from "../shared/catalog";
 import { displayFor, type ProductFamily } from "../shared/families";
 import { categoryGroups } from "../shared/taxonomy";
 import { LevelPicker } from "./level-picker";
+import { labelCarePoints, labelGoodPoints, type ProductPoint } from "../shared/product-highlights";
 import { PhotoTiles } from "./photo-tiles";
+import { PointsEditor } from "./points-editor";
 import { Select } from "./select";
 import { ShopPreview } from "./shop-preview";
 
@@ -16,10 +18,14 @@ type Step = { title: string; intro: string; keys: Key[] };
 const steps: Step[] = [
   { title: "Photo & name", intro: "What is it, and what does it look like?", keys: ["image_url", "gallery_images", "name", "category", "family_slug", "variety_name", "image_credit", "image_source", "sku"] },
   { title: "Size & price", intro: "How big is the pack, what does it cost and how many do you have?", keys: ["pack_size", "price", "compare_at_price", "stock", "show_discount", "badge_text", "badge_tone", "force_sold_out", "show_stock", "low_stock_threshold", "variant_group", "variant_label"] },
-  { title: "About it", intro: "Tell customers why they will like it.", keys: ["description", "taste_notes", "best_for", "flavour_level", "effort_level", "preparation", "variety_group", "brand", "swatch", "search_aliases", "collection", "sugar_smart"] },
+  { title: "About it", intro: "Tell customers why they will like it.", keys: ["description", "how_to_use", "taste_notes", "best_for", "flavour_level", "effort_level", "preparation", "variety_group", "brand", "swatch", "search_aliases", "collection", "sugar_smart"] },
   { title: "From the label", intro: "Copy these from the pack. Please don’t guess.", keys: ["ingredients", "allergens", "origin", "storage", "best_before", "protein_g", "fibre_g", "sugar_g", "nutrition_basis", "carbohydrate_g", "glycemic_index", "glycemic_source"] },
+  { title: "Good & avoid", intro: "What is good about it, and who should be careful? These show with icons in the shop.", keys: ["good_points", "avoid_points", "auto_good_points"] },
   { title: "Finish", intro: "Check it, then choose if customers can see it.", keys: ["status", "location"] },
 ];
+// Tap to add. Staff can change the words; nothing here is added by itself.
+const goodPicks: ProductPoint[] = [{ icon: "protein", title: "High protein", detail: "" }, { icon: "fibre", title: "High fibre", detail: "" }, { icon: "pure", title: "No preservatives", detail: "" }, { icon: "sprout", title: "Sprouted", detail: "" }, { icon: "ready", title: "Ready to eat", detail: "" }];
+const avoidPicks: ProductPoint[] = [{ icon: "baby", title: "Not for newborns", detail: "Do not give to babies below 12 months." }, { icon: "person", title: "Ask your doctor if pregnant", detail: "" }, { icon: "medicine", title: "Ask your doctor if on medicine", detail: "" }, { icon: "water", title: "Soak before eating", detail: "" }, { icon: "avoid", title: "Do not eat raw", detail: "" }];
 const stepOf = (key: Key) => Math.max(0, steps.findIndex(step => step.keys.includes(key)));
 
 export function ProductEditor({ product, start, families, onClose, onSaved, onOpen }: { product: Product | null; start: Draft; families: ProductFamily[]; onClose: () => void; onSaved: (notice: string) => void; onOpen: (product: Product) => void }) {
@@ -124,7 +130,7 @@ export function ProductEditor({ product, start, families, onClose, onSaved, onOp
   };
   const number = (key: Key, label: string, { unit, step: by = "0.01", ...rest }: { unit?: string; step?: string; hint?: ReactNode; optional?: boolean } = {}) => box(key, label, <span className={`pe-number${unit === "₹" ? " is-money" : ""}`}>{unit && <i aria-hidden="true">{unit}</i>}<input type="number" inputMode={by === "1" ? "numeric" : "decimal"} min="0" step={by} aria-labelledby={`pe-${key}-label`} value={String(draft[key] ?? "")}
     onWheel={event => event.currentTarget.blur()} onFocus={event => { if (event.target.value === "0") event.target.select(); }} onChange={event => set(key, (["stock", "low_stock_threshold", "glycemic_index"].includes(key) && event.target.value !== "" ? Number(event.target.value) : event.target.value) as never)} /></span>, rest);
-  const tick = (key: "show_discount" | "show_stock" | "force_sold_out" | "sugar_smart", label: string, hint?: string) => <div id={`pe-${key}`} data-key={key} className={`pe-field pe-tick${active === key ? " is-on" : ""}`}><label><input type="checkbox" checked={draft[key]} disabled={key === "sugar_smart" && !food} onChange={event => set(key, event.target.checked)} /><span>{label}{hint && <small>{hint}</small>}</span></label></div>;
+  const tick = (key: "auto_good_points" | "show_discount" | "show_stock" | "force_sold_out" | "sugar_smart", label: string, hint?: string) => <div id={`pe-${key}`} data-key={key} className={`pe-field pe-tick${active === key ? " is-on" : ""}`}><label><input type="checkbox" checked={draft[key]} disabled={key === "sugar_smart" && !food} onChange={event => set(key, event.target.checked)} /><span>{label}{hint && <small>{hint}</small>}</span></label></div>;
   const more = (children: ReactNode) => <details className="pe-more"><summary>More options <span>You can skip these</span></summary><div>{children}</div></details>;
   const save_ = Number(draft.compare_at_price) > Number(draft.price) && Number(draft.price) > 0 ? Math.round((1 - Number(draft.price) / Number(draft.compare_at_price)) * 100) : 0;
 
@@ -150,7 +156,8 @@ export function ProductEditor({ product, start, families, onClose, onSaved, onOp
         {!draft.family_slug && <div className="pe-pair">{box("variant_group", "Join with other sizes", <input type="text" maxLength={80} aria-labelledby="pe-variant_group-label" placeholder="organic-honey" value={draft.variant_group} onChange={event => set("variant_group", event.target.value.toLowerCase().replace(/[^a-z0-9_-]+/g, "-").replace(/^-+/, ""))} />, { optional: true, hint: "Give the same word to products that should show as one." })}{text("variant_label", "Name of this option", { max: 60, optional: true, example: "250 g" })}</div>}</>)}
     </>,
     <>
-      {text("description", "Description", { max: 3000, lines: 4, example: "Cold pressed from groundnuts. Nutty taste, good for everyday frying.", hint: "Two or three lines: what it is, how it tastes, how to use it." })}
+      {text("description", "Description", { max: 3000, lines: 4, example: "Cold pressed from groundnuts. Nutty taste, good for everyday frying.", hint: "Two or three lines: what it is and how it tastes." })}
+      {text("how_to_use", food ? "How to use it" : "How to use and care for it", { max: 1000, lines: 3, optional: true, example: food ? "Soak for 20 minutes, then add to drinks or salads." : "Wash and dry before first use.", hint: "Shown on its own line in the shop." })}
       {draft.family_slug && <>
         {text("taste_notes", "Taste in one line", { max: 160, optional: true, example: "Nutty, for everyday frying." })}
         {text("best_for", "Best for", { max: 160, optional: true, example: "Frying, sweets", hint: "Put a comma between each use." })}
@@ -173,6 +180,11 @@ export function ProductEditor({ product, start, families, onClose, onSaved, onOp
       {food && more(<>{number("carbohydrate_g", "Total carbohydrate", { unit: "g", optional: true })}{number("glycemic_index", "Glycaemic index (GI)", { step: "1", optional: true, hint: "Only if this product was tested." })}{text("glycemic_source", "Web link that proves the GI", { max: 1000, optional: true, example: "https://" })}</>)}
     </>,
     <>
+      {box("good_points", "What is good about it?", <PointsEditor tone="good" labelId="pe-good_points-label" points={draft.good_points} onChange={points => set("good_points", points)} picks={food ? goodPicks : []} automatic={draft.auto_good_points ? labelGoodPoints(draft) : []} />, { optional: true, hint: "Only what the pack proves. Never say it treats or prevents an illness." })}
+      {food && tick("auto_good_points", "Add good points from the label by itself", "Uses the nutrition numbers and words such as sprouted or cold pressed.")}
+      {box("avoid_points", food ? "Who should avoid it, or be careful?" : "What should people avoid?", <PointsEditor tone="care" labelId="pe-avoid_points-label" points={draft.avoid_points} onChange={points => set("avoid_points", points)} picks={food ? avoidPicks : []} automatic={labelCarePoints(draft)} />, { optional: true, hint: "Such as newborns, allergies, or how not to use it. Copy it from the pack." })}
+    </>,
+    <>
       {missing.length > 0 ? <div className="pe-todo"><strong>{missing.length === 1 ? "One thing left to fill in" : `${missing.length} things left to fill in`}</strong><ul>{missing.map(item => <li key={item.key}><button type="button" onClick={() => go(item.key)}>{item.text}<span aria-hidden="true">→</span></button></li>)}</ul></div>
         : <p className="pe-done"><b aria-hidden="true">✓</b>Everything needed is filled in.</p>}
       {box("status", "Who can see it?", <div className="pe-choice" role="radiogroup" aria-labelledby="pe-status-label">{([["published", "Everyone", "It goes in the shop when you save."], ["draft", "Only your team", "It is kept as a draft. Put it in the shop later."]] as const).map(([value, title, hint]) => <label key={value}><input type="radio" name="status" checked={draft.status === value} onChange={() => set("status", value)} /><span><strong>{title}</strong><small>{hint}</small></span></label>)}</div>)}
@@ -183,8 +195,8 @@ export function ProductEditor({ product, start, families, onClose, onSaved, onOp
 
   return <dialog ref={dialog} className="pe" aria-labelledby="pe-title" onCancel={event => { event.preventDefault(); if (leaving) setLeaving(false); else close(); }}>
     <form noValidate onSubmit={submit} onChange={() => setError("")} onFocus={event => { const key = (event.target as HTMLElement).closest<HTMLElement>("[data-key]")?.dataset.key as Key | undefined; if (key) setActive(key); }} onPointerDown={event => { const key = (event.target as HTMLElement).closest<HTMLElement>("[data-key]")?.dataset.key as Key | undefined; if (key) setActive(key); }}>
-      <header className="pe-top"><h2 id="pe-title">{product ? `Edit ${draft.name || "product"}` : "Add a product"}</h2><button type="button" className="pe-peek" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Hide shop view" : "Show shop view"}</button><button type="button" className="pe-close" aria-label="Close" disabled={busy} onClick={close}>×</button></header>
-      <nav className="pe-steps" aria-label="Steps"><ol>{steps.map((item, index) => { const left = missing.filter(entry => item.keys.includes(entry.key)).length, done = !left && (index < step || !!product || (index > 0 && index < 4)); return <li key={item.title}><button type="button" aria-current={index === step ? "step" : undefined} className={done && index < 4 ? "is-done" : tried && left ? "is-wrong" : undefined} disabled={busy} onClick={() => open(index)}><i aria-hidden="true">{done && index < 4 && index !== step ? "✓" : index + 1}</i><span>{item.title}</span></button></li>; })}</ol></nav>
+      <header className="pe-top"><h2 id="pe-title">{product ? `Edit ${draft.name || "product"}` : "Add a product"}</h2>{product && <a className="pe-guide" href={`/guides/${product.id}`} target="_blank" rel="noopener noreferrer">Product guide</a>}<button type="button" className="pe-peek" aria-pressed={preview} onClick={() => setPreview(!preview)}>{preview ? "Hide shop view" : "Show shop view"}</button><button type="button" className="pe-close" aria-label="Close" disabled={busy} onClick={close}>×</button></header>
+      <nav className="pe-steps" aria-label="Steps"><ol>{steps.map((item, index) => { const left = missing.filter(entry => item.keys.includes(entry.key)).length, done = !left && (index < step || !!product || (index > 0 && index < steps.length - 1)); return <li key={item.title}><button type="button" aria-current={index === step ? "step" : undefined} className={done && index < steps.length - 1 ? "is-done" : tried && left ? "is-wrong" : undefined} disabled={busy} onClick={() => open(index)}><i aria-hidden="true">{done && index < steps.length - 1 && index !== step ? "✓" : index + 1}</i><span>{item.title}</span></button></li>; })}</ol></nav>
       <div className={`pe-split${preview ? "" : " is-form-only"}`}>
         <div className="pe-form" ref={body}><fieldset disabled={busy}>
           {matches.length > 0 && accepted.current !== identity && compared.current === identity && <div className="pe-matches" role="alert"><h3>You may already have this product</h3><p>Open it to change its price or stock. For another size, find it in the list and use + Pack.</p><ul>{matches.map(match => <li key={match.product_id}><span><strong>{match.name}</strong><small>{[match.brand, match.pack_size, money(match.price), `${match.stock} in stock`, match.status === "published" ? "In the shop" : "Draft"].filter(Boolean).join(" · ")}</small>{match.same_pack && <em>Same size</em>}</span><button type="button" className="secondary" onClick={() => void openExisting(match.product_id)}>Open this one</button></li>)}</ul><button type="button" className="secondary" onClick={() => { accepted.current = identity; setMatches([]); if (last) void save(); else open(step + 1); }}>No, mine is different</button></div>}

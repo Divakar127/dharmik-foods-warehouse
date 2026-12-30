@@ -2,6 +2,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { money } from "../shared/catalog";
 import { displayFor, type ProductFamily, type ScaleSetting } from "../shared/families";
+import { HighlightMark } from "../shared/highlight-icon";
+import { carePoints, describe, goodPoints, topHighlights, type Highlight } from "../shared/product-highlights";
 import { isFood, type Draft, type Key } from "../lib/product-draft";
 import { useStoreUrl } from "./app-shell";
 
@@ -62,6 +64,9 @@ export function ShopPreview({ draft, family, active, onPick, uploading }: { draf
   const uses = draft.best_for.split(/[,/;]/).map(value => value.trim()).filter(Boolean);
   const alias = draft.search_aliases.find(Boolean);
   const pack = draft.pack_size.trim() ? packLabel(draft.pack_size.trim()) : "";
+  const good = goodPoints(draft), care = carePoints(draft), top = topHighlights(good, care), told = describe(draft);
+  const strip = (tone: "good" | "care", points: Highlight[]) => points.map(point => <span key={point.id} data-tone={tone}><i><HighlightMark icon={point.icon} size={18} /></i>{point.short}</span>);
+  const group = (key: "good_points" | "avoid_points", tone: "good" | "care", title: string, points: Highlight[], hint: string) => <Spot keys={key === "good_points" ? [key, "auto_good_points"] : [key]} label={title} empty={!points.length} className="sp-points"><div data-tone={tone}><b>{title}</b>{points.length ? points.map(point => <p key={point.id}><i><HighlightMark icon={point.icon} size={16} /></i><span><strong>{point.title}</strong>{point.detail && <small>{point.detail}</small>}</span></p>) : <p>{hint}</p>}</div></Spot>;
   const note = active && unseen[active];
   const scale = (key: "flavour_level" | "effort_level", setting: ScaleSetting) => <Spot keys={[key]} label={setting.label} empty={!draft[key]} className="sp-scale">
     <div><b>{setting.label}</b><span>{draft[key] ? word(setting, draft[key]) : "Not set"}</span></div>
@@ -90,7 +95,8 @@ export function ShopPreview({ draft, family, active, onPick, uploading }: { draf
           </div> : <Spot keys={["collection"]} label="Shop section" className="sp-eyebrow">{draft.collection}</Spot>}
           <Spot keys={["name"]} label="Product name" empty={!draft.name} className="sp-name">{draft.name || "Product name"}</Spot>
           {inFamily ? <Spot keys={["taste_notes"]} label="Taste" empty={!draft.taste_notes} className="sp-lead">{draft.taste_notes || "How it tastes, in one line"}</Spot>
-            : <Spot keys={["description"]} label="Description" empty={!draft.description} className="sp-lead">{draft.description || "A few words about the product"}</Spot>}
+            : <Spot keys={["description"]} label="Description" empty={!draft.description} className="sp-lead">{told.about || "A few words about the product"}</Spot>}
+          {top.good.length + top.care.length > 0 && <div className="sp-strip">{strip("good", top.good)}{strip("care", top.care)}</div>}
           <div className="sp-panel">
             <div className="sp-price">
               <Spot keys={["price"]} label="Selling price" empty={!(price > 0)}><b>{price > 0 ? money(draft.price) : "₹ Price"}</b></Spot>
@@ -101,11 +107,15 @@ export function ShopPreview({ draft, family, active, onPick, uploading }: { draf
             <Spot keys={["pack_size", "variant_label", "variant_group"]} label="Pack size" empty={!pack} className="sp-pack"><i>✓</i><span><b>{!inFamily && draft.variant_label ? draft.variant_label : pack || "Pack size"}</b><small>{rate(draft.pack_size, price, 1000) || "Such as 500 g or 1 l"}</small></span><b>{price > 0 ? money(draft.price) : "₹"}</b></Spot>
             <span className={`sp-buy${out ? " is-out" : ""}`}>{out ? "Tell me when it’s back" : "Add to cart"}</span>
           </div>
+          {group("good_points", "good", "Good to know", good, "What is good about it")}
+          {group("avoid_points", "care", food ? "Who should be careful" : "Take care", care, "Who should avoid it")}
           {inFamily && <div className="sp-profile"><strong>Where it sits in the {(family?.name || "").toLocaleLowerCase()} family</strong>{scale("flavour_level", display.primary)}{scale("effort_level", display.secondary)}
             <Spot keys={["best_for"]} label="Best for" empty={!uses.length} className="sp-uses"><b>Best for</b>{(uses.length ? uses : ["Frying", "Sweets"]).map(use => <span key={use}>{use}</span>)}</Spot></div>}
           <h4>Product details</h4>
-          {inFamily && <Spot keys={["description"]} label="Description" empty={!draft.description} className="sp-text">{draft.description || "A few words about the product"}</Spot>}
           <dl>
+            {inFamily && <Spot keys={["description"]} label="Description" empty={!draft.description} className="sp-fact"><dt>What it is</dt><dd>{told.about || "A few words about the product"}</dd></Spot>}
+            <Spot keys={["how_to_use"]} label="How to use" empty={!told.use} className="sp-fact"><dt>How to use</dt><dd>{told.use || "How to cook or serve it"}</dd></Spot>
+            {told.pack && <Spot keys={["description"]} label="Description" className="sp-fact"><dt>Pack</dt><dd>{told.pack}</dd></Spot>}
             {fact("ingredients", food ? "Ingredients" : "Made of", "As written on the pack")}
             {fact("allergens", food ? "Allergy information" : "Safety & care", "As written on the pack")}
             {fact("origin", "Origin", "Where it comes from")}

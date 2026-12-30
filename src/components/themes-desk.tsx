@@ -1,7 +1,8 @@
 "use client";
 import { useState } from "react";
 import { request } from "../lib/api";
-import { Garland, LogoDressing, seasonOf, seasons, type Season, type SeasonId } from "../shared/seasons";
+import { SeasonLogo } from "../shared/season-logo";
+import { Garland, seasonOf, seasons, type Season, type SeasonId } from "../shared/seasons";
 import { useStoreUrl } from "./app-shell";
 import { Feedback, Heading, useAction, useResource, when } from "./ops-shared";
 
@@ -45,7 +46,7 @@ export function ThemesDesk() {
 /** The top of the store in miniature, drawn with the same logo artwork and colours. */
 function Sample({ season }: { season: Season }) {
   return <div className="theme-sample" data-season={season.id} aria-hidden="true">
-    <div className="theme-sample-head"><span className="season-logo"><img src="/brand/dharmik-foods-logo.png" alt="" width={2170} height={725}/><LogoDressing season={season.id}/></span><b/></div>
+    <div className="theme-sample-head">{season.id === "default" ? <img src="/brand/dharmik-foods-logo.png" alt="" width={2170} height={725}/> : <SeasonLogo season={season.id} art="/brand/dharmik-foods-logo-cut-640.webp"><img src="/brand/dharmik-foods-logo-cut-640.webp" alt="" width={640} height={214}/></SeasonLogo>}<b/></div>
     <Garland season={season.id}/>
     <div className="theme-sample-page">{season.tamil && <em>{season.greeting}</em>}</div>
   </div>;

@@ -16,6 +16,7 @@ const icons: Record<string, ReactNode> = {
   store: <><path d="M4 9l1.5-5h13L20 9" /><path d="M4 9h16v11H4z" /><path d="M10 20v-6h4v6" /></>,
   signout: <><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3" /><path d="M10 17l-5-5 5-5M5 12h11" /></>,
   inventory: <><path d="M4 20V9l8-5 8 5v11" /><path d="M8 20v-6h8v6M8 17h8" /></>,
+  book: <><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2z" /><path d="M12 6v14" /></>,
   star: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />,
   returns: <><path d="M9 14L4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10h-3" /></>,
   gift: <><rect x="3" y="8" width="18" height="4" rx="1" /><path d="M12 8v13M5 12v9h14v-9M12 8c-1.5-3-5-3.5-5-1.2C7 8 9.5 8 12 8zm0 0c1.5-3 5-3.5 5-1.2C17 8 14.5 8 12 8z" /></>,
@@ -28,14 +29,14 @@ const icons: Record<string, ReactNode> = {
 const Icon = ({ name, size = 18 }: { name: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icons[name]}</svg>;
 
 type NavLink = { href: string; label: string; icon: string; hint: string; badge?: keyof Attention };
-type Attention = { orders_to_ship: number; returns_open: number; reviews_pending: number; stock_alerts: number };
+type Attention = { orders_to_ship: number; returns_open: number; reviews_pending: number; stock_alerts: number; guides_review: number };
 const sections: { label: string; links: NavLink[] }[] = [
-  { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/inventory", label: "Inventory & lots", icon: "inventory", hint: "Batches, expiry, low stock", badge: "stock_alerts" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }, { href: "/reviews", label: "Reviews", icon: "star", hint: "Ratings to moderate", badge: "reviews_pending" }] },
+  { label: "Catalog", links: [{ href: "/", label: "Products", icon: "products", hint: "Add, price and stock" }, { href: "/inventory", label: "Inventory & lots", icon: "inventory", hint: "Batches, expiry, low stock", badge: "stock_alerts" }, { href: "/families", label: "Product families", icon: "families", hint: "Varieties & store display" }, { href: "/guides", label: "Product guides", icon: "book", hint: "Benefits, use & recipes", badge: "guides_review" }, { href: "/reviews", label: "Reviews", icon: "star", hint: "Ratings to moderate", badge: "reviews_pending" }] },
   { label: "Sales", links: [{ href: "/orders", label: "Orders", icon: "orders", hint: "Pack, ship & refund", badge: "orders_to_ship" }, { href: "/returns", label: "Returns", icon: "returns", hint: "Refunds & replacements", badge: "returns_open" }, { href: "/promotions", label: "Promotions & checkout", icon: "tag", hint: "Promo codes, COD, slots" }, { href: "/combos", label: "Combos & gift boxes", icon: "products", hint: "Packs that cost less together" }, { href: "/scan-codes", label: "Scan codes", icon: "scan", hint: "Print codes for your stall" }, { href: "/rewards", label: "Rewards & reminders", icon: "gift", hint: "Points, referrals, WhatsApp" }, { href: "/customers", label: "Customers", icon: "customers", hint: "Accounts & history" }, { href: "/enquiries", label: "Enquiries", icon: "enquiries", hint: "Customer messages" }] },
   { label: "Partnerships", links: [{ href: "/vendors", label: "Vendors", icon: "store", hint: "Applications & relationships" }, { href: "/partners", label: "Partner API", icon: "partners", hint: "Agent access & keys" }] },
   { label: "Store", links: [{ href: "/analytics", label: "Sales analytics", icon: "chart", hint: "Revenue, conversion, top products" }, { href: "/themes", label: "Store themes", icon: "palette", hint: "Seasonal & festival looks" }, { href: "/pantry", label: "Dashboard & settings", icon: "settings", hint: "Banners, delivery, stats" }] },
 ];
-const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/partners", "Partner API"], ["/families", "Product families"], ["/orders", "Orders"], ["/returns", "Returns"], ["/reviews", "Reviews"], ["/promotions", "Promotions & checkout"], ["/combos", "Combos & gift boxes"], ["/scan-codes", "Scan codes"], ["/rewards", "Rewards & reminders"], ["/inventory", "Inventory & lots"], ["/analytics", "Sales analytics"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/themes", "Store themes"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
+const titles: [string, string][] = [["/vendors", "Vendor partnerships"], ["/partners", "Partner API"], ["/families", "Product families"], ["/orders", "Orders"], ["/returns", "Returns"], ["/guides", "Product guides"], ["/reviews", "Reviews"], ["/promotions", "Promotions & checkout"], ["/combos", "Combos & gift boxes"], ["/scan-codes", "Scan codes"], ["/rewards", "Rewards & reminders"], ["/inventory", "Inventory & lots"], ["/analytics", "Sales analytics"], ["/customers", "Customers"], ["/enquiries", "Enquiries"], ["/themes", "Store themes"], ["/pantry", "Dashboard & settings"], ["/", "Products"]];
 
 type Crumb = { href: string; label: string };
 /** Where a page sits in the warehouse: section, page and (for detail pages) the item. */
@@ -44,7 +45,7 @@ function trail(path: string): Crumb[] {
   if (path === "/" || !section) return [{ href: "/", label: "Products" }];
   const link = section.links.find(item => path === item.href || path.startsWith(`${item.href}/`))!;
   const crumbs: Crumb[] = [{ href: section.links[0].href, label: section.label }, { href: link.href, label: link.label }];
-  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/customers" ? "Customer details" : link.href === "/orders" ? "Order details" : path === "/vendors/new" ? "Add vendor" : link.href === "/vendors" ? "Vendor profile" : "Details" });
+  if (path !== link.href) crumbs.push({ href: path, label: link.href === "/guides" ? "Guide" : link.href === "/customers" ? "Customer details" : link.href === "/orders" ? "Order details" : path === "/vendors/new" ? "Add vendor" : link.href === "/vendors" ? "Vendor profile" : "Details" });
   return crumbs;
 }
 /** The page one level up: a detail page goes to its list, a section page goes to Products. */

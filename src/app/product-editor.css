@@ -10,6 +10,7 @@ dialog.pe[open] { animation: pe-in .22s cubic-bezier(.2, .7, .2, 1); }
 
 .pe-top { flex: none; display: flex; align-items: center; gap: 10px; padding: 14px 14px 6px 28px; }
 .pe-top h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 20px; font-weight: 600; }
+.pe-guide { display: inline-flex; align-items: center; min-height: 40px; padding: 0 8px; font-size: 13px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
 .pe .pe-peek { display: none; min-height: 40px; padding: 0 12px; border: 1px solid var(--control-border); border-radius: 8px; background: transparent; color: var(--text-strong); font-size: 13px; white-space: nowrap; }
 .pe .pe-close { flex: none; width: 40px; height: 40px; border: 0; border-radius: 50%; background: transparent; color: var(--text-secondary); font-size: 26px; line-height: 1; }
 .pe .pe-close:hover { background: var(--control-surface); }
@@ -251,3 +252,35 @@ dialog.pe[open] { animation: pe-in .22s cubic-bezier(.2, .7, .2, 1); }
 /* While the phone keyboard is open there is little room, so the preview gets out of the way last. */
 @media (max-width: 720px) and (max-height: 480px) { .pe-preview { display: none; } .pe-steps { display: none; } }
 @media (prefers-reduced-motion: reduce) { dialog.pe[open], .sp-spot.is-on { animation: none; } }
+
+/* Good points and warnings: the list staff edit, and how the shop shows it. */
+.points-ed, .sp-screen { --good: #41643b; --good-soft: #edf4e7; --care: #8a4b08; --care-soft: #fdf1dc; }
+:root[data-theme="dark"] .points-ed { --good: #bedca3; --good-soft: #34482f; --care: #f3c98a; --care-soft: #463820; }
+.points-ed { display: grid; gap: 12px; }
+.points-ed ul { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.points-ed > ul > li { display: grid; grid-template-columns: 48px minmax(0, 1fr) 40px; gap: 10px; align-items: start; }
+.points-ed > ul > li > div:not(.points-icons) { display: grid; gap: 6px; }
+.points-ed .points-icon { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1px solid var(--control-border); border-radius: 50%; background: var(--good-soft); color: var(--good); }
+.points-ed[data-tone=care] .points-icon { background: var(--care-soft); color: var(--care); }
+.points-ed .points-remove { width: 40px; height: 48px; padding: 0; border: 0; background: transparent; color: var(--text-secondary); font-size: 24px; }
+.points-ed .points-icons { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 6px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; }
+.points-ed .points-icons button { display: grid; place-items: center; height: 44px; padding: 0; border: 0; border-radius: 8px; background: transparent; color: var(--text-strong); }
+.points-ed .points-icons :is(button:hover, [aria-pressed=true]) { background: var(--control-surface); }
+.points-ed .points-icons [aria-pressed=true] { box-shadow: inset 0 0 0 2px var(--action-primary); }
+.points-auto { display: grid; gap: 6px; }
+.points-ed .points-auto ul { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.points-auto li { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--good); }
+.points-ed[data-tone=care] .points-auto li { color: var(--care); }
+.sp-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 16px; }
+.sp-strip span { display: grid; justify-items: center; align-content: start; gap: 5px; font-size: 11px; font-weight: 600; line-height: 1.3; text-align: center; overflow-wrap: anywhere; }
+.sp-strip i { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; }
+.sp-strip [data-tone=good] i, .sp-points [data-tone=good] > b { background: var(--good-soft); color: var(--good); }
+.sp-strip [data-tone=care] i, .sp-points [data-tone=care] > b { background: var(--care-soft); color: var(--care); }
+.sp-strip [data-tone=care] { color: var(--care); }
+.sp-points { margin-top: 12px; }
+.sp-points > div { overflow: hidden; border: 1px solid var(--s-line); border-radius: 12px; }
+.sp-points > div > b { display: block; padding: 7px 12px; font-size: 13.5px; }
+.sp-points p { display: flex; gap: 9px; margin: 0; padding: 8px 12px; font-size: 13px; }
+.sp-points i { color: var(--good); } .sp-points [data-tone=care] i { color: var(--care); }
+.sp-points :is(strong, small) { display: block; }
+.sp-points small { color: var(--s-muted); }
